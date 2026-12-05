@@ -64,6 +64,28 @@ Description: ACARS decoder (minimal raw-PCM build)
  text reports to stdout. All SDR hardware backends (RTL-SDR, Airspy,
  SDRplay, SoapySDR), ALSA, MQTT and libacars support are disabled.
 
+Package: acarsdec
+Version: 4.7-1web8881+ci15
+Architecture: armhf
+Maintainer: SteamedFish <steamedfish@hotmail.com>
+Installed-Size: 76
+Depends: libc6 (>= 2.34), libsndfile1 (>= 1.0.20)
+Filename: ./acarsdec_4.7-1web8881+ci15_armhf.deb
+Size: 26032
+MD5sum: e4f52ee07eed9b24b41a8f9f25de33e9
+SHA1: 30a21ad3251238d8b3e210a448420f3dc06ceb85
+SHA256: f312df545865bc190fc6db93d8c6a37bcc07a2e4e54b84e0c53662ae03a4fef8
+Section: hamradio
+Priority: optional
+Homepage: https://github.com/f00b4r0/acarsdec
+Description: ACARS decoder (minimal raw-PCM build)
+ acarsdec is a multi-channel ACARS (Aircraft Communications Addressing and
+ Reporting System) decoder. This package is built for the Web-888 SDR with
+ only the libsndfile input enabled: it decodes raw 12 kHz mono S16LE PCM
+ from stdin (acarsdec --sndfile file=/dev/stdin,subtype=0x02) and writes
+ text reports to stdout. All SDR hardware backends (RTL-SDR, Airspy,
+ SDRplay, SoapySDR), ALSA, MQTT and libacars support are disabled.
+
 Package: acarsdec-dbgsym
 Source: acarsdec
 Version: 4.6-1web8881+ci12
@@ -117,6 +139,24 @@ Section: debug
 Priority: optional
 Description: debug symbols for acarsdec
 Build-Ids: 9f2266703ec7d2860e4a9fc8e726735ffd1243c5
+
+Package: acarsdec-dbgsym
+Source: acarsdec
+Version: 4.7-1web8881+ci15
+Auto-Built-Package: debug-symbols
+Architecture: armhf
+Maintainer: SteamedFish <steamedfish@hotmail.com>
+Installed-Size: 116
+Depends: acarsdec (= 4.7-1web8881+ci15)
+Filename: ./acarsdec-dbgsym_4.7-1web8881+ci15_armhf.deb
+Size: 63520
+MD5sum: 2bf6543e1347c175da12743109ba691e
+SHA1: ee8c1e7068326c8570c624353913df001f42df3e
+SHA256: 5de2f3cc67ed4ba3223a7fd9c5ce50bfa070bd9934ba081e0e8db07fbc6ec585
+Section: debug
+Priority: optional
+Description: debug symbols for acarsdec
+Build-Ids: 3c60c1f0ce5498102477eaa8ca5d0d647d2f943d
 
 Package: dumphfdl
 Version: 1.7.0-1web8881+ci10
@@ -202,6 +242,27 @@ Description: HFDL (HF Data Link) decoder
  using libacars, with output to plain text, SQLite, ZeroMQ, Kafka and
  other sinks.
 
+Package: dumphfdl
+Version: 1.7.0-1web8882+ci15
+Architecture: armhf
+Maintainer: SteamedFish <steamedfish@hotmail.com>
+Installed-Size: 144
+Depends: libacars2 (>= 2.2.3), libc6 (>= 2.34), libconfig++11 (>= 1.7.3), libfftw3-single3 (>= 3.3.10), libglib2.0-0t64 (>= 2.46.0), libliquid1 (>= 1.7.0), librdkafka1 (>= 1.2.1), libsoapysdr0.8 (>= 0.8.1), libsqlite3-0 (>= 3.5.9), libzmq5 (>= 3.2.3+dfsg)
+Filename: ./dumphfdl_1.7.0-1web8882+ci15_armhf.deb
+Size: 59948
+MD5sum: 6117bc6ad79a499ec7aaa70037aa723c
+SHA1: 46b2e8680c6addf496cfeedfa4f00068d8da19e4
+SHA256: 77b965be068bdb45be38cc0439f6e4efe226b9562b8ac13e186ab746960f4e94
+Section: hamradio
+Priority: optional
+Homepage: https://github.com/szpajder/dumphfdl
+Description: HFDL (HF Data Link) decoder
+ dumphfdl is a multichannel HFDL (High Frequency Data Link) decoder.
+ It receives audio from an SDR via SoapySDR (or from files/pipes),
+ demodulates HFDL channels and decodes ACARS and other HFDL payloads
+ using libacars, with output to plain text, SQLite, ZeroMQ, Kafka and
+ other sinks.
+
 Package: dumphfdl-dbgsym
 Source: dumphfdl
 Version: 1.7.0-1web8881+ci10
@@ -274,6 +335,24 @@ Priority: optional
 Description: debug symbols for dumphfdl
 Build-Ids: 52f467a8a85ee7b2b6d764d9dadde93a57c3be90
 
+Package: dumphfdl-dbgsym
+Source: dumphfdl
+Version: 1.7.0-1web8882+ci15
+Auto-Built-Package: debug-symbols
+Architecture: armhf
+Maintainer: SteamedFish <steamedfish@hotmail.com>
+Installed-Size: 333
+Depends: dumphfdl (= 1.7.0-1web8882+ci15)
+Filename: ./dumphfdl-dbgsym_1.7.0-1web8882+ci15_armhf.deb
+Size: 188612
+MD5sum: 8d7efea621d5711050aa9d3daf7d1a37
+SHA1: 62a4a0bd8132fe31971ae14b3c2635a8f72cd36a
+SHA256: 0072d2495d7dc7e5b09e171391384593cc93f8383bb9831d3d9e401b59d1d5b9
+Section: debug
+Priority: optional
+Description: debug symbols for dumphfdl
+Build-Ids: 52f467a8a85ee7b2b6d764d9dadde93a57c3be90
+
 Package: frpc
 Version: 0.71.0-1web8881+ci10
 Architecture: armhf
@@ -334,6 +413,23 @@ Size: 4799084
 MD5sum: 0d21bb1c43fc830dabf700e49fc5c9f2
 SHA1: c70d916dbd314315b0768f1246a822edcf8dc8dd
 SHA256: de7c1747f5765ca1b7b6efcb200de1de633114f8217fb5ef658d9f42156e2ee4
+Section: net
+Priority: optional
+Homepage: https://github.com/fatedier/frp
+Description: fast reverse proxy client (frp)
+ frp is a fast reverse proxy that allows exposing local servers behind a
+ NAT or firewall to the internet. This package contains frpc, the frp
+ client, repackaged from the official static linux/arm release binary.
+
+Package: frpc
+Version: 0.72.0-1web8881+ci15
+Architecture: armhf
+Maintainer: SteamedFish <steamedfish@hotmail.com>
+Filename: ./frpc_0.72.0-1web8881+ci15_armhf.deb
+Size: 4947186
+MD5sum: cebe0a40663633e9b1dba75fe9bcd1f2
+SHA1: e7482450320c6ebceb97d49ec140c21a4026f426
+SHA256: c57b89e5d7fbdd1dda012c50feccc6107777668a765550993ec875d6f3bf5f7e
 Section: net
 Priority: optional
 Homepage: https://github.com/fatedier/frp
@@ -430,6 +526,25 @@ Description: decoding library for ACARS, ADS-B and other AV protocols
  .
  This package contains the libacars-2 shared library.
 
+Package: libacars2
+Source: libacars
+Version: 2.2.3-1web8882+ci15
+Architecture: armhf
+Maintainer: Phil Karn <karn@ka9q.net>
+Installed-Size: 445
+Depends: libc6 (>= 2.4), libjansson4 (>= 2.14), libxml2 (>= 2.8.0), zlib1g (>= 1:1.1.4)
+Filename: ./libacars2_2.2.3-1web8882+ci15_armhf.deb
+Size: 111036
+MD5sum: 71350214067c1552afc467617388834a
+SHA1: 59f5d23c1d84f1062e7436ae1994d50b8791b9b3
+SHA256: 4a48f36fcd14b6ca1a28c9463eeadca98c9925485c9c431bbdc0f3ff6762464e
+Section: libs
+Priority: optional
+Multi-Arch: same
+Homepage: <insert the upstream URL, if relevant>
+Description: Library for decoding ACARS messages
+ Fork of github.com/szpajder/libacars.git
+
 Package: libacars2-dbgsym
 Source: libacars
 Version: 2.2.1-1web8881+ci10
@@ -505,6 +620,25 @@ Priority: optional
 Multi-Arch: same
 Description: debug symbols for libacars2
 Build-Ids: db672318e94c0eea9c09db492a48b0e7526c511b
+
+Package: libacars2-dbgsym
+Source: libacars
+Version: 2.2.3-1web8882+ci15
+Auto-Built-Package: debug-symbols
+Architecture: armhf
+Maintainer: Phil Karn <karn@ka9q.net>
+Installed-Size: 623
+Depends: libacars2 (= 2.2.3-1web8882+ci15)
+Filename: ./libacars2-dbgsym_2.2.3-1web8882+ci15_armhf.deb
+Size: 453176
+MD5sum: 3f7a30190ec4115b46a0365614e347fc
+SHA1: 04a825411445c8f9e4065c4dbb162301ee43a2ab
+SHA256: a42f6c02298ca5560a78148b5d39570cd76794a9b87586ff6d7a9846b6dda53c
+Section: debug
+Priority: optional
+Multi-Arch: same
+Description: debug symbols for libacars2
+Build-Ids: 06c2da0ff77bb73c10277679c3b5cc12bf821c7e
 
 Package: libacars2-dev
 Source: libacars
@@ -602,6 +736,25 @@ Description: development files for libacars
  (libacars-2.pc) and the linker symlink needed to build programs
  against libacars-2.
 
+Package: libacars2-dev
+Source: libacars
+Version: 2.2.3-1web8882+ci15
+Architecture: armhf
+Maintainer: Phil Karn <karn@ka9q.net>
+Installed-Size: 577
+Depends: libacars2 (= 2.2.3-1web8882+ci15)
+Filename: ./libacars2-dev_2.2.3-1web8882+ci15_armhf.deb
+Size: 90012
+MD5sum: b845bded5cf5758c96f7ee4766c012a4
+SHA1: f5b4881286786b4f2af0d77681fbd53011dd9570
+SHA256: d0d91ccb0bbaf1fe8e5c0d8f9e03e16b15618da85705def8909df73d57e809c7
+Section: libdevel
+Priority: optional
+Multi-Arch: same
+Homepage: <insert the upstream URL, if relevant>
+Description: <insert up to 60 chars description>
+ <Insert long description, indented with spaces.>
+
 Package: libacars2-tools
 Source: libacars
 Version: 2.2.1-1web8881+ci10
@@ -694,6 +847,25 @@ Description: command-line tools from the libacars project
  This package contains the example/utility programs shipped with
  libacars (e.g. decode_acars_apps, decode_arinc622_apps).
 
+Package: libacars2-tools
+Source: libacars
+Version: 2.2.3-1web8882+ci15
+Architecture: armhf
+Maintainer: Phil Karn <karn@ka9q.net>
+Installed-Size: 211
+Depends: libacars2 (>= 2.2.3), libc6 (>= 2.34)
+Filename: ./libacars2-tools_2.2.3-1web8882+ci15_armhf.deb
+Size: 12028
+MD5sum: 061f7e7767e254568f0098e108d0775a
+SHA1: 6f877da60346ed30814c546c5cdaa83d97dbd597
+SHA256: 17790be85b0544811ed91bc34129eca8069205510f28296280238e520d608dec
+Section: libs
+Priority: optional
+Multi-Arch: same
+Homepage: <insert the upstream URL, if relevant>
+Description: Library for decoding ACARS messages
+ Fork of user tools from github.com/szpajder/libacars.git
+
 Package: libacars2-tools-dbgsym
 Source: libacars
 Version: 2.2.1-1web8881+ci10
@@ -769,6 +941,25 @@ Priority: optional
 Multi-Arch: same
 Description: debug symbols for libacars2-tools
 Build-Ids: 0a3f07758d1f33c3f650ec0217c398692a971344 338cc7468ceb3723f0d4b4af6e696849e0653206 cbc5636ace0a52c5526cbc2eaf6eb89d0adee521
+
+Package: libacars2-tools-dbgsym
+Source: libacars
+Version: 2.2.3-1web8882+ci15
+Auto-Built-Package: debug-symbols
+Architecture: armhf
+Maintainer: Phil Karn <karn@ka9q.net>
+Installed-Size: 71
+Depends: libacars2-tools (= 2.2.3-1web8882+ci15)
+Filename: ./libacars2-tools-dbgsym_2.2.3-1web8882+ci15_armhf.deb
+Size: 29000
+MD5sum: 35aa1623f18ffb221e96ab37100958d1
+SHA1: dfc418cde233cccfde7cde8189fbc7d8536e2c78
+SHA256: db369ef33091bab3a13246f4e0c1618985c04e9a83d8855336aadd9afe73e01d
+Section: debug
+Priority: optional
+Multi-Arch: same
+Description: debug symbols for libacars2-tools
+Build-Ids: 33e1e2427bd2a817cd1d4e6001f9e69ca47abd91 6d50276aa4330373c294c28934876c4f3c43de20 bb83c5ffc7e49b7ef4152b5723366b984baf9724
 
 Package: linux-image-6.12.100-web888
 Source: linux-upstream
