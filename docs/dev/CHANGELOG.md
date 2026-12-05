@@ -9,6 +9,20 @@ Format: `## [version/date] — title`, then grouped bullet entries
 behaviour-affecting change MUST add an entry here (see AGENTS.md —
 this is a hard project rule).
 
+## [2026-12-05] — CI: web888-ng pin dispatch had no Contents permission
+
+### Fixed
+- `upstream-watch.yml`'s `web888-ng-rebuild` job (added in `c4c9c1c`,
+  2026-11-01) declared only `permissions: actions: write`. Job-level
+  `permissions:` replaces the workflow-level block, and
+  `POST /repos/{owner}/{repo}/dispatches` requires **Contents: write**, so the
+  token got `gh: Resource not accessible by integration (HTTP 403)` and the
+  `web888-ng-pin-updated` dispatch never reached `build-web888d-deb.yml`.
+  The job now declares `contents: write` (and drops the unused `actions: write`).
+  The `actions: write   # publish job fires repository_dispatch` comments in the
+  five publisher workflows were corrected to name the real requirement; those
+  workflows already grant `contents: write`, which is why they were unaffected.
+
 ## [2026-12-05] — CI: bitstream build authenticates its GitHub API calls
 
 ### Fixed

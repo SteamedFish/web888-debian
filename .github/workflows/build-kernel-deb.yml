@@ -31,7 +31,7 @@ on:
 
 permissions:
   contents: write
-  actions: write   # publish job fires repository_dispatch (image rebuild)
+  actions: write   # extra scope; repository_dispatch itself needs contents: write
 
 concurrency:
   group: build-kernel

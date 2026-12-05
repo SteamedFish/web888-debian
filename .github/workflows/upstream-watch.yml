@@ -301,7 +301,11 @@ jobs:
     needs: check
     if: needs.check.outputs.web888ng == 'true'
     permissions:
-      actions: write   # repository_dispatch only
+      # repository_dispatch (POST /repos/{owner}/{repo}/dispatches) needs
+      # Contents: write; with actions: write alone GitHub answers 403
+      # "Resource not accessible by integration". Job-level permissions
+      # REPLACE the workflow-level ones, hence contents must be repeated here.
+      contents: write
     runs-on: ubuntu-24.04
     steps:
       - name: Fire repository_dispatch for web888-ng pin update
