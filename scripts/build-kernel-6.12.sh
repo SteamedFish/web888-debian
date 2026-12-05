@@ -2,13 +2,15 @@
 # build-kernel-6.12.sh — step 6 P1: Debian-source 6.12 kernel for the Web-888,
 # packaged as .debs (step 6 — see docs/dev/kernel-update-sop.md).
 #
-# Source: Debian linux source package 6.12.113-1 (trixie security pool), fetched
-# from deb.debian.org and extracted with dpkg-source into work/linux-debian-6.12.
+# Source: Debian linux source package 6.12.118-1 (trixie security, DSA-6652-1),
+# fetched from deb.debian.org and extracted with dpkg-source into
+# work/linux-debian-6.12. This point release only exists in the security
+# archive (not yet copied to the main pool), hence the debian-security URLs.
 # Config: Debian armmp hierarchy (debian/config/{config,kernelarch-arm/config,
 # armhf/config}) merged by the source package's own kconfig.py, plus
 # config/kernel-web888-6.12.fragment (Zynq platform + board deltas).
 # Product: linux-image/linux-headers/linux-libc-dev .debs → output/kernel/
-# (make bindeb-pkg, ikwzm's flow), plus output/kernel/zImage-6.12.113-web888
+# (make bindeb-pkg, ikwzm's flow), plus output/kernel/zImage-6.12.118-web888
 # for the boot.bin repack (stub chain unchanged: gzip zImage @0x02008000).
 #
 # Run from the repo root. Requirements: arm-linux-gnueabihf-gcc, dpkg-source,
@@ -16,15 +18,17 @@
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
-KVER=6.12.113
+KVER=6.12.118
 KREV=1
-# snapshot.debian.org timestamp whose main archive still carries
+# snapshot.debian.org timestamp whose archive still carries
 # linux_${KVER}-${KREV} — the live pool drops superseded point releases
 # (broke CI 2026-10-20: 6.12.100-1 vanished after 6.12.101+ landed).
 # When bumping KVER/KREV, refresh this from
 # https://snapshot.debian.org/mr/package/linux/${KVER}-${KREV}/srcfiles?fileinfo=1
-# (pick a 'debian' archive entry's first_seen).
-KSNAP=20261029T211301Z
+# (pick the archive entry's first_seen). 6.12.118-1 is a security-only DSA,
+# so its first_seen comes from the 'debian-security' archive; main-pool
+# point releases use the 'debian' entry instead.
+KSNAP=20261122T200302Z
 KDIR=work/linux-debian-6.12
 DL=work/downloads/linux-${KVER}
 CROSS=arm-linux-gnueabihf-
@@ -69,13 +73,17 @@ export PERL5LIB="$(readlink --canonicalize "$DHTOOLS/usr/share/perl5")${PERL5LIB
 if [[ ! -d $KDIR ]]; then
     mkdir --parents "$DL"
     base=https://deb.debian.org/debian/pool/main/l/linux
+    base_sec=https://deb.debian.org/debian-security/pool/updates/main/l/linux
     snapbase=https://snapshot.debian.org/archive/debian/${KSNAP}/pool/main/l/linux
+    snapbase_sec=https://snapshot.debian.org/archive/debian-security/${KSNAP}/pool/updates/main/l/linux
     for f in "linux_${KVER}.orig.tar.xz" "linux_${KVER}-${KREV}.debian.tar.xz" \
              "linux_${KVER}-${KREV}.dsc"; do
         [[ -f $DL/$f ]] && continue
-        curl -fSL -o "$DL/$f" "$base/$f" || {
+        curl -fSL -o "$DL/$f" "$base/$f" || \
+        curl -fSL -o "$DL/$f" "$base_sec/$f" || {
             echo "pool miss for $f — falling back to snapshot.debian.org ($KSNAP)"
-            curl -fSL -o "$DL/$f" "$snapbase/$f"
+            curl -fSL -o "$DL/$f" "$snapbase/$f" || \
+            curl -fSL -o "$DL/$f" "$snapbase_sec/$f"
         }
     done
     dpkg-source --no-check -x "$DL/linux_${KVER}-${KREV}.dsc" "$KDIR"
