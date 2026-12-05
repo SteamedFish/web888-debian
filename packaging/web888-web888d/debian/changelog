@@ -1,3 +1,14 @@
+web888-web888d (0.21.0-1) unstable; urgency=medium
+
+  * Upstream web888d 0.21.0 (jeskko/web888-ng v0.21.0, commit
+    ced28e279865d38a15d5e0128006db8429236b0f). The ADC clock is now
+    disciplined by the time-code stations when no GPS PPS is available
+    ([timecode] correct_clock, default off), the channelizer's IQ
+    timestamps are ~1 ms closer to the truth, and the admin Status and
+    Clock tabs are laid out anew.
+
+ -- SteamedFish <steamedfish@hotmail.com>  Sat, 05 Dec 2026 12:00:00 +0800
+
 web888-web888d (0.6.0-1) unstable; urgency=medium
 
   * Initial package: web888d 0.6.0 (jeskko/web888-ng v0.6.0, commit
