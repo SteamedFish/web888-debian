@@ -77,3 +77,4 @@ libacars2-dev_2.2.3-1web8882+ci15_armhf 2026-12-05
 libacars2-tools-dbgsym_2.2.3-1web8882+ci15_armhf 2026-12-05
 libacars2-tools_2.2.3-1web8882+ci15_armhf 2026-12-05
 libacars2_2.2.3-1web8882+ci15_armhf 2026-12-05
+linux-image-6.12.118-web888_6.12.118-1web888.ci24_armhf 2026-12-05
