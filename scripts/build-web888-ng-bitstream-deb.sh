@@ -43,7 +43,35 @@ command -v python3 >/dev/null || { echo "error: python3 needed to read the relea
 # browser_download_url host is not reachable from every build network). The
 # API answer also carries per-asset sha256 digests to cross-check.
 echo "==> resolving v$WEB888_NGHW_VERSION release assets"
-API_JSON=$(curl -fsSL --retry 3 "$WEB888_NGHW_RELEASE_API")
+# Anonymous api.github.com access is limited to 60 requests/hour per IP and
+# shared runner IPs routinely exhaust it (and some networks get a blanket
+# 403), which surfaced here as a bare `curl: (22) ... 403`. Use GITHUB_TOKEN
+# when the environment provides one (the CI workflow does); downloads of the
+# release assets go through the same authenticated API endpoint, so they
+# need the header too.
+gh_auth=()
+if [[ -n ${GITHUB_TOKEN:-} ]]; then
+  gh_auth=(-H "Authorization: Bearer $GITHUB_TOKEN")
+fi
+api_get() { # api_get URL -> body; non-2xx prints status + GitHub error body
+  local url=$1 code body
+  body=$(mktemp)
+  code=$(curl -sSL --retry 3 "${gh_auth[@]}" -o "$body" -w '%{http_code}' "$url") || true
+  if [[ $code != 2* ]]; then
+    echo "FATAL: GitHub API request failed: $url -> HTTP ${code:-000}" >&2
+    # GitHub's error body names the cause (rate limit, blocked network, ...)
+    sed -n '1,10p' "$body" >&2 || true
+    echo >&2
+    if [[ -z ${GITHUB_TOKEN:-} ]]; then
+      echo "hint: export GITHUB_TOKEN to authenticate (anonymous limit: 60 req/h per IP)" >&2
+    fi
+    rm -f "$body"
+    exit 1
+  fi
+  cat "$body"
+  rm -f "$body"
+}
+API_JSON=$(api_get "$WEB888_NGHW_RELEASE_API")
 asset_url() { # asset_url NAME -> api url
   python3 - "$API_JSON" "$1" <<'EOF'
 import json, sys
@@ -73,7 +101,8 @@ fetch_asset() { # fetch_asset NAME EXPECTED_SHA256
     echo "==> have $name"
   else
     echo "==> downloading $name"
-    curl -fsSL --retry 3 -H "Accept: application/octet-stream" -o "$DL/$name" "$url"
+    curl -fsSL --retry 3 "${gh_auth[@]}" \
+      -H "Accept: application/octet-stream" -o "$DL/$name" "$url"
   fi
   # the API digest (when present) and our pinned hash must agree
   local api_d

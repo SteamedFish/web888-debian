@@ -212,6 +212,9 @@ jobs:
       NG_COMMIT: ${{ needs.pins.outputs.ng_commit }}
       HW_TAG: ${{ needs.pins.outputs.hw_tag }}
       HW_COMMIT: ${{ needs.pins.outputs.hw_commit }}
+      # authenticated api.github.com access for the release-asset lookup and
+      # downloads (anonymous 60 req/h per IP gets exhausted / 403s on runners)
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
     steps:
       - uses: actions/checkout@v5
 

@@ -9,6 +9,23 @@ Format: `## [version/date] — title`, then grouped bullet entries
 behaviour-affecting change MUST add an entry here (see AGENTS.md —
 this is a hard project rule).
 
+## [2026-12-05] — CI: bitstream build authenticates its GitHub API calls
+
+### Fixed
+- `build-web888d-deb.yml`'s `build-bitstream` job failed in 8m32s at
+  `==> resolving v0.3.0 release assets` with a bare `curl: (22) ... 403`.
+  `scripts/build-web888-ng-bitstream-deb.sh` queried
+  `api.github.com/repos/jeskko/web888-ng-hw/releases/tags/v0.3.0` anonymously;
+  shared runner IPs exhaust the anonymous 60 req/h limit (and some networks
+  get a blanket 403), so the lookup died before any asset was fetched.
+  The job now passes `GITHUB_TOKEN`, and the script sends it on both the API
+  lookup and the release-asset downloads (`Accept: application/octet-stream`
+  against the API asset endpoint needs the header too). A non-2xx answer now
+  prints the HTTP status and GitHub's error body (plus a `GITHUB_TOKEN` hint
+  when unauthenticated) instead of surfacing only curl's exit code.
+  Verified locally: anonymous and token paths both resolve the release,
+  pinned SHA256 checks still pass, and HTTP 401/404 paths print their bodies.
+
 ## [2026-12-05] — Admin status/console label: "Debian", not "Alpine"
 
 ### Fixed
