@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: GPL-2.0-or-later
-# build-web888d.sh — fetch pinned web888-ng v0.6.0 sources and build the
+# build-web888d.sh — fetch pinned web888-ng v0.21.0 sources and build the
 # web888d daemon (static armv7-unknown-linux-musleabihf) plus the web UI
 # into work/web888d-build/ (input for scripts/build-web888d-deb.sh).
 #
@@ -13,7 +13,7 @@
 # Output:
 #   work/web888d-build/bin/web888d      static armhf daemon (from source)
 #   work/web888d-build/ui/              built web UI (tsc + esbuild + wasm)
-#   work/web888d-build/VERSION          e.g. "0.6.0"
+#   work/web888d-build/VERSION          e.g. "0.21.0"
 #
 # Idempotent: sources are re-verified and re-extracted every run; cargo and
 # pnpm caches make rebuilds incremental. Upstream release binaries are never
@@ -65,8 +65,16 @@ command -v podman >/dev/null || { echo "error: podman not installed"; exit 1; }
 )
 BIN=$TREE/target/armv7-unknown-linux-musleabihf/release/web888d
 [[ -x $BIN ]] || { echo "error: build produced no binary at $BIN"; exit 1; }
-file "$BIN" | grep -q "ARM.*statically linked" \
-  || { echo "error: $BIN is not a static ARM binary:"; file "$BIN"; exit 1; }
+# `file` describes recent toolchains' musl output as "static-pie linked"
+# rather than "statically linked"; the property that matters is an ARM ELF
+# with no dynamic dependencies (NEEDED), which both wordings satisfy.
+file "$BIN" | grep -q "ARM" \
+  || { echo "error: $BIN is not an ARM binary:"; file "$BIN"; exit 1; }
+if readelf -d "$BIN" 2>/dev/null | grep -q "NEEDED"; then
+  echo "error: $BIN is not statically linked (has dynamic dependencies):"
+  readelf -d "$BIN" | grep "NEEDED"
+  exit 1
+fi
 
 echo "==> building the JTTY WebAssembly (ui/wasm/jtty.wasm)"
 if ! rustup target list --installed | grep -q '^wasm32-unknown-unknown$'; then

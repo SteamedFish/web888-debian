@@ -11,7 +11,7 @@ Package: web888-web888d
 Architecture: armhf
 Depends: ${misc:Depends}, adduser, web888-redpitaya (>= 2025.430-3), web888-websdr (>= 2026.1020-2)
 Description: web888d SDR server for Web-888 (RX-888) - Debian build
- From-source build of jeskko/web888-ng v0.6.0 (web888d daemon + web UI),
+ From-source build of jeskko/web888-ng v0.21.0 (web888d daemon + web UI),
  statically linked for armhf. Experimental optional third runtime mode
  alongside WebSDR and the Red Pitaya apps: the service ships DISABLED
  (no [Install]) and Conflicts= with web888-websdr.service and all four
