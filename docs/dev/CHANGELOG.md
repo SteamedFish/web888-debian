@@ -58,6 +58,60 @@ this is a hard project rule).
   and frame/protocol tests pass on 192.168.27.5; operator sign-off still
   required before the public mirror.
 
+## [2026-12-05] — Kernel 6.12.118-1 (security-only DSA); web888d 0.21.0; hw-pin watcher skip
+
+### Changed
+- Bumped the Debian-source kernel pin from `6.12.113-1` to **`6.12.118-1`**
+  (DSA-6652-1 plus the intervening trixie security updates). Unlike earlier
+  point releases this one is **security-archive-only** (the main pool still
+  carries `6.12.117-1`), so `scripts/build-kernel-6.12.sh` now also tries
+  `deb.debian.org/debian-security` and snapshot's `debian-security` archive;
+  `KSNAP` = `20261122T200302Z` from that archive's `first_seen`. Config,
+  driver patches and packaging are unchanged.
+- Bumped the optional `web888-web888d` pin to **0.21.0** (tag commit
+  `ced28e27…`, tarball SHA256 `9e79581a…`, package version `0.21.0-1`) and
+  refreshed `debian/control`/`copyright` to the new provenance. The
+  web888-ng-hw pin stays at **0.3.0**: v0.6.0 ships only channelizer
+  bitstreams and drops the stock ones.
+- `scripts/build-web888d.sh`'s static-binary sentinel now checks
+  `readelf -d` for absence of `NEEDED` instead of matching the literal
+  `statically linked` string, which current Rust musl output renders as
+  `static-pie linked`.
+
+### Fixed
+- `scripts/ci/check-web888-ng-upstream.sh --full-pin` no longer fails the
+  whole run when the newest web888-ng-hw release lacks the stock
+  `websdr_hf/vhf.bit` assets. That side is now skipped with a
+  `::warning::` (naming the release, missing assets, current pin and the
+  newest release that still shipped them), while the independent web888d
+  side still advances; genuine fetch/hash errors still exit 1. Adds four
+  fixture cases (11/11 pass) and fixes a latent bug where non-skip
+  `--full-pin` failures were swallowed.
+- `docs/dev/kernel-update-sop.md` documents the security-archive fetch path
+  and corrects the `/dev/zynqsdr` note: its minor is dynamic
+  (`MISC_DYNAMIC_MINOR`), observed `10:257`, not a fixed `10:258`.
+
+### Verified
+- Kernel build 45m58s: `linux-image-6.12.118-web888_6.12.118-1web888_armhf.deb`
+  (SHA256 `c36b8e48…`) + `zImage-6.12.118-web888` (SHA256 `5202414f…`),
+  config contract OK, 1348 modules, gzip-extractable zImage, both
+  `xilinx_devcfg`/`zynqsdr` modules present.
+- QEMU pre-publish smoke passed (`web888 login:`), then hardware: the dev
+  unit rebooted into `6.12.118-web888` in 15 s, no failed units, WebSDR
+  :8073 200, `/dev/xdevcfg` 240:0, `/dev/zynqsdr` 10:257, ondemand governor,
+  empty `journalctl -b -p err`; 6.12.113 remains installed and
+  `/boot/zImage.prev` for rollback.
+- web888d: official chroot deb SHA256 `3dc6e920…` installed over 0.6.0,
+  `web888d --version` = 0.21.0; `web888-mode web888d` served :8073 (200,
+  zynqsdr signature `0xaa55020c`, 12 RX / 2 WF, HPSDR :1024), then switched
+  back to `web888-mode websdr` (200). Pre-existing non-fatal warnings:
+  unprivileged `gps: /dev/ttyPS1: Permission denied` (board has no NMEA) and
+  `ext_clk: Operation not permitted`.
+
+### Notes
+- Upstream policy from 2026-12-05: only releases/tags already on upstream
+  master are candidates; develop-only work (KiwiSDR v1.903 line) is not.
+
 ## [2026-11-01] — Kernel 6.12.113 fixes CVE-2026-98432; U-Boot re-audited
 
 ### Fixed

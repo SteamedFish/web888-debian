@@ -1,7 +1,7 @@
 # Kernel update SOP (step 6, Debian-source 6.12)
 
 How to move the Web-888 Debian image to a new trixie `linux-source-6.12`
-point release (e.g. 6.12.111 → 6.12.113), from source fetch to a verified
+point release (e.g. 6.12.113 → 6.12.118), from source fetch to a verified
 ship. Assumes the step-6 chain: Debian-source kernel built as `.deb`s on
 the host, full U-Boot as SSBL. The kernel boots from the **ext4 rootfs**
 (`/boot/zImage`, a symlink managed by the `zz-web888-zimage` kernel hook);
@@ -20,15 +20,21 @@ touch it.
   the previous kernel.
 - The live pool drops superseded point releases, so the fetch falls back to
   `snapshot.debian.org` at the `KSNAP` timestamp pinned next to `KVER`/`KREV`.
-  When bumping the pin, refresh `KSNAP` from
+  A DSA can be **security-archive-only** (6.12.118-1 was): the fetch tries
+  the main pool, then `deb.debian.org/debian-security`, then snapshot's
+  `debian` and `debian-security` archives. When bumping the pin, refresh
+  `KSNAP` from
   `https://snapshot.debian.org/mr/package/linux/<KVER>-<KREV>/srcfiles?fileinfo=1`
-  (pick a `debian` archive entry's `first_seen`).
+  using the `first_seen` of the archive that actually carries the package
+  (`debian`, or `debian-security` for a security-only DSA).
 - Kernel ABI contract (must not change silently):
-  - `xilinx_devcfg` module provides `/dev/xdevcfg` (char 240:0) and
-    `fclk0`-`fclk3` under `/sys/class/fclk/` — see the dts override in
+  - `xilinx_devcfg` module provides `/dev/xdevcfg` (major/minor are
+    dynamically allocated — observed 240:0 and 241:0; verify by name, not
+    number) and `fclk0`-`fclk3` under `/sys/class/fclk/` — see the dts override in
     `config/web888.dts` (mainline 6.12 lost fclk from the devcfg node; the
     override restores indices 15–18 per the stable zynq-7000 binding).
-  - `zynqsdr` module provides `/dev/zynqsdr` (char 10:258).
+  - `zynqsdr` module provides `/dev/zynqsdr` (char 10:<dynamic minor>,
+    `MISC_DYNAMIC_MINOR`; observed 10:257 — verify by name, not number).
   - `LOCALVERSION=-web888` → `uname -r` = `<KVER>-web888`.
 - Driver patches live in `config/kernel/` (`xilinx_devcfg.c`, `zynqsdr.c`,
   `0001..0003-*.patch` — including the ikwzm ULPI patch). If the new point
@@ -78,8 +84,9 @@ touch it.
    differences (do not "fix" for them): eth0 never probes (QEMU's GEM PHY
    sits at MDIO 7, no 24c64 EEPROM model), and the FSBL is never executed.
    On hardware, continue with: `uname -r` = new version, 0 failed systemd
-   units, `modprobe xilinx_devcfg zynqsdr` → `/dev/xdevcfg` (240,0) +
-   `/dev/zynqsdr` (10,258), cpufreq ondemand at a table frequency.
+   units, `modprobe xilinx_devcfg zynqsdr` → `/dev/xdevcfg` and
+   `/dev/zynqsdr` both exist (majors/minors are dynamically allocated —
+   check by name), cpufreq ondemand at a table frequency.
 7. **Hardware gate**: flash, boot, checks above + `scripts/hw-test/` smoke.
    Find the board as `web888.local` (mDNS; MAC-prefix `ce:cf:3f:*` fallback,
    see AGENTS.md).
@@ -98,7 +105,7 @@ touch it.
   on the spot. The kernel and its modules MUST travel together — the deb
   carries both; a hand-copied zImage without matching `/lib/modules` boots
   but has no modules. `uEnv.txt` can override `kernel_file` (e.g.
-  `kernel_file=vmlinuz-6.12.113-web888`) to pin one installed version.
+  `kernel_file=vmlinuz-6.12.118-web888`) to pin one installed version.
 
 ## Rollback
 

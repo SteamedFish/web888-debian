@@ -129,6 +129,19 @@ same expected messages, WebSDR returned `E2E_OK`, and `systemctl --failed`
 was empty. U-Boot remained at the latest pinned
 `2026.10-g5508406582f6-dirty`. The same no-antenna caveat applies.
 
+## Kernel 6.12.118 revalidation (2026-12-05)
+
+The DSA-6652-1 security update replaced the kernel with
+`linux-image-6.12.118-web888_6.12.118-1web888_armhf.deb` (SHA256
+`c36b8e482ae0e64f76858864ec41bd821a93001c6ab23b275c432e5941594e8a`). The
+QEMU pre-publish gate reached the login prompt, and the board rebooted into
+`6.12.118-web888` with `/boot/zImage.prev -> vmlinuz-6.12.113-web888`;
+`systemctl --failed` was empty and WebSDR returned HTTP 200 on :8073.
+`/dev/xdevcfg` was 240:0 (dynamically allocated; 241:0 before the reboot),
+`/dev/zynqsdr` 10:257 (also dynamic — `MISC_DYNAMIC_MINOR`), and
+`scripts/ci/check-zynqsdr-abi.sh` passed against the unchanged 0.3.0 UAPI
+reference. No-antenna caveat unchanged.
+
 ## Repeatable gates
 
 ```bash
