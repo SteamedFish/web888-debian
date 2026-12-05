@@ -423,3 +423,51 @@ defect (watch the socket count after a fix returns — with a live fix the
 client may settle to one connection); (c) do **not** rely on the UI's
 `gps_good`/`fixes` counters as a health signal, and do not build alerts on
 them.
+
+## 14. Admin-websocket reconnect churn SEGVs websdr in `_CreateTask` (pre-existing coroutine race)
+
+Found 2026-12-05 while soak-testing the mongoose 7.24 upgrade with
+`scripts/test-websocket-frames.py` (4 admin websocket clients + one
+open/auth/abrupt-close churn connection every 2 s). After ~20–30 minutes of
+churn the web-server thread dies with `SIGSEGV`; `systemd` restarts the
+service (`Restart=always`, restart counter 1). The crash is **not** a
+mongoose 7.14→7.24 regression — it reproduces identically on the pre-upgrade
+7.14 binary (verified on hardware 2026-12-05: SEGV at 30:53 uptime with the
+old binary, 30:02/21 min-of-churn with the new one).
+
+Core-dump analysis (armhf core + `websdr.dbg`, built-in gdb on the unit):
+
+```
+#0 pthread_setname_np () from libc.so.6              <- SIGSEGV
+#1 _CreateTask (entry=rx_stream_tramp, name="admin[00]", priority=50)
+     at support/coroutines.cpp:261                   <- pthread_setname_np(current_task->pthread, name)
+#2 rx_server_websocket (WS_MODE_ALLOC) at rx/rx_server.cpp:665
+#3 websocket_request at web/web.cpp:782
+#4 mg_call (MG_EV_WS_MSG) -> mg_ws_cb -> iolog -> read_conn -> mg_mgr_poll -> web_server
+```
+
+`Tasks[]` slot 2 held `name="admin[00]"` but `pthread == NULL`, i.e.
+`pthread_setname_np()` was called with an invalid handle. `support/
+coroutines.cpp` has two defects on this path:
+
+1. `pthread_create()`'s return value is ignored, and
+2. the `Tasks[]` slot is initialised outside `task_lock` (`memset` + field
+   writes after the slot-search unlock) and `pthread_setname_np()` runs in
+   the **creating** thread after `pthread_create()`.
+
+If the new task exits immediately (a churned admin connection is already
+kicked), `TaskCleanup` clears `entry`, another `CreateTask()` can recycle the
+slot and `memset()` it — zeroing `pthread` — before the creator reaches
+`pthread_setname_np()`, which then dereferences NULL. Both binaries are
+affected because the coroutine layer is Debian/Web-888 port code, untouched
+by the mongoose upgrade.
+
+Normal use is not affected (a browser does not open/abandon 900 admin
+websockets in 30 minutes); the pre-7.24 soak (`scripts/test-websocket-frames.py`)
+never exercised this before because it only ran for 90 s.
+
+Fix sketch (separate change, needs its own verification): check
+`pthread_create()`'s result and skip/undo the slot on failure; move the
+thread name into the `Task` struct and have `ThreadEntry` call
+`pthread_setname_np(pthread_self(), ...)` before the task can exit, or hold
+`task_lock` across initialisation. Re-run the churn soak for ≥45 min after.

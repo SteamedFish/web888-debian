@@ -325,8 +325,15 @@ now 7.24).
   - The admin WS closing ~23 s after connect (16 frames / 109,289 bytes in the
     frame test) was reproduced **identically on the pre-upgrade 7.14 binary**;
     it is the `SET xfer_stats` unknown-command path, not a 7.24 regression.
-- Not exercised: TLS listener (`use_ssl=true`), WebSDR GUI in a real browser,
-  multi-hour soak — left to the operator hardware gate.
+  - Long churn soaks (4 admin clients + 2 s open/auth/close churn) were run on
+    both builds. Both SEGV after ~20–30 min of churn in `_CreateTask`
+    (`pthread_setname_np()` on a recycled `Tasks[]` slot) — a **pre-existing
+    coroutine-layer race**, not a mongoose regression. Root cause, core stack
+    and fix sketch: `KNOWN-ISSUES.md` §14. Frame integrity itself stayed at
+    zero violations for the whole 30–35 min on every run.
+- Not exercised: TLS listener (`use_ssl=true`), WebSDR GUI in a real browser.
+  The long-soak gate is blocked by `KNOWN-ISSUES.md` §14 (churn-only trigger;
+  no crash observed with normal admin traffic or an idle server).
 
 ### Answers to §9
 

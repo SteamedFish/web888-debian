@@ -187,6 +187,11 @@ pre-cleanup archive branch.
       validation, HTTP header-table bounds, optional-TLS fixes) — patch 0144
       regenerated for 7.24, armhf build + hardware frame/protocol tests pass
       (2026-12-05). Record: `mongoose-7.24-upgrade-plan.md` §10.
+- [ ] Coroutine-layer thread-create race (`KNOWN-ISSUES.md` §14): admin-websocket
+      reconnect churn SEGVs `_CreateTask` after ~20–30 min (pre-existing on 7.14
+      and 7.24). Fix `support/coroutines.cpp` (check `pthread_create` result,
+      initialise the `Tasks[]` slot under `task_lock`, set the thread name from
+      `ThreadEntry`), then re-run the ≥45 min churn soak.
 - **Red Pitaya coexistence (step 4)** — `web888-redpitaya` deb:
   4 vendored bitstreams + source-built apps (sdr_receiver,
   sdr_receiver_hpsdr, sdr_transceiver_wide, si5351-init), `web888-mode`
