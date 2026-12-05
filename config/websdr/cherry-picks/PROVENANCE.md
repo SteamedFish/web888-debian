@@ -199,6 +199,24 @@ candidates from the plan tables.
 > manually (upstream's NATIVE_HARNESS blocks re-inserted into the new
 > `web_server_init`). `reload_index_params` now registers `EXT_LIST_JS`
 > unconditionally, superseding 0146. See cherry-picks.manifest.
+>
+> **Updated 2026-12-05 to mongoose 7.24** (tag `7.24`, commit
+> `91b87a6bd8568f101680d4fc0db3d8773f74eb6c`, tarball SHA256
+> `0b21cc2ac2a094600d58f2bd20d42aa21ce88375adefc32af481fe89997285fb`;
+> filename retained so series/manifest references stay stable). The KiwiSDR
+> delta over vanilla mongoose (10 implementation + 5 header hunks: MQTT_OK
+> guard, 5.6 base64/url-decode compat, IPv6 print without brackets, event-name
+> array, `mg_gdb`, parse-error log suppression, `"socket error 1/3/4"` labels,
+> KIWISDR connection fields, cache events) was re-applied to 7.24 by hand.
+> 7.24 API adaptations in the same patch: `web_util.cpp` `mg_response_complete`
+> no longer writes the removed `is_resp` (7.24's zero-length
+> `mg_http_printf_chunk` clears the `c->pfn_data` marker); `web_server.cpp`
+> address prints use `mc->{loc,rem}.addr.ip` (7.24 wrapped `mg_addr` bytes in a
+> union; the `%M`/`mg_print_ip` struct-address trick still holds because the
+> union is the first member); the BearSSL `muladd` parameter named `B` was
+> renamed to `src` (`types.h` defines `#define B (M * K)`); `mg_log_level`
+> keeps the 7.14 `MG_LL_INFO` default under `KIWISDR`. Patch 0148 is unchanged
+> and still applies. Full record: `docs/dev/mongoose-7.24-upgrade-plan.md` §10.
 
 0144 (2026-08-05, plan section B.1) is a feature port, not a cherry-pick:
 the entire mongoose 5.6 web layer is replaced by KiwiSDR's mongoose 7.14

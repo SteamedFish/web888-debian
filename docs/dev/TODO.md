@@ -183,6 +183,10 @@ pre-cleanup archive branch.
   (`config/websdr/cherry-picks/`, incl. security fixes), mongoose
   5.6→7.14 wholesale upgrade (B.1), admin stack re-sync to KiwiSDR
   v1.902 (B.2); each batch built + deployed + hardware-verified.
+- [x] Mongoose 7.14 → 7.24 security upgrade (WebSocket frame/continuation
+      validation, HTTP header-table bounds, optional-TLS fixes) — patch 0144
+      regenerated for 7.24, armhf build + hardware frame/protocol tests pass
+      (2026-12-05). Record: `mongoose-7.24-upgrade-plan.md` §10.
 - **Red Pitaya coexistence (step 4)** — `web888-redpitaya` deb:
   4 vendored bitstreams + source-built apps (sdr_receiver,
   sdr_receiver_hpsdr, sdr_transceiver_wide, si5351-init), `web888-mode`

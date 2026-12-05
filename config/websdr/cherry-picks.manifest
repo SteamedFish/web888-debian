@@ -76,6 +76,15 @@ applied   0144-kiwi-mongoose-7.14-upgrade.patch           028687cc cef6472b 4eeb
       | two NATIVE_HARNESS blocks re-inserted into the new web_server_init). zlib wiring
       | (pkg_check_modules ZLIB + link) already present upstream at both pins. Reload_index_params
       | keeps upstream master's unconditional EXT_LIST_JS (supersedes 0146).
+0144  | UPDATED 2026-12-05: content is now mongoose 7.24 (tag 7.24, commit
+      | 91b87a6bd8568f101680d4fc0db3d8773f74eb6c, tarball SHA256
+      | 0b21cc2ac2a094600d58f2bd20d42aa21ce88375adefc32af481fe89997285fb) + the
+      | KiwiSDR delta (10 impl / 5 header hunks) + Web-888 7.24 API adaptations:
+      | mg_addr.addr.ip call sites in web_server.cpp, BearSSL muladd param B->src
+      | (types.h macro), mg_response_complete drops is_resp (pfn_data marker is
+      | cleared by the empty chunk), mg_log_level stays MG_LL_INFO under KIWISDR.
+      | Filename intentionally unchanged. 0148 still applies. Record:
+      | docs/dev/mongoose-7.24-upgrade-plan.md §10.
 
 ###############################################################################
 # DROPPED — RED (not portable as cherry-picks; see plan doc Tier 4)

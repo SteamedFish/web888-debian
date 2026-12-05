@@ -9,6 +9,45 @@ Format: `## [version/date] — title`, then grouped bullet entries
 behaviour-affecting change MUST add an entry here (see AGENTS.md —
 this is a hard project rule).
 
+## [2026-12-05] — WebSDR: mongoose 7.14 → 7.24 security upgrade
+
+### Changed
+- Cherry-pick `0144-kiwi-mongoose-7.14-upgrade.patch` now carries upstream
+  **mongoose 7.24** (tag `7.24`, commit `91b87a6bd8568f101680d4fc0db3d8773f74eb6c`,
+  tarball SHA256 `0b21cc2ac2a094600d58f2bd20d42aa21ce88375adefc32af481fe89997285fb`)
+  instead of 7.14, with the KiwiSDR local delta re-applied. This brings the
+  WebSocket frame-offset (`CVE-2025-51495`), continuation-sequencing / masking
+  (`CVE-2026-106024`) and HTTP header-table bounds (`CVE-2026-141510`) fixes to
+  the public :8073 listener. TLS fixes only matter with `use_ssl=true`;
+  built-in TCP/IP CVEs do not apply (`MG_ENABLE_TCPIP=0` on Unix).
+- 7.24 API adaptations: `struct mg_addr` address bytes live under `.addr`
+  (`web/web_server.cpp` call sites updated); the BearSSL `muladd` parameter
+  named `B` was renamed to `src` (clashes with `types.h`'s `#define B`);
+  `mg_log_level` keeps the 7.14 `MG_LL_INFO` default under `KIWISDR` (7.24
+  raised it to DEBUG and logged every accepted connection).
+- `web_util.cpp`'s `mg_response_complete()` no longer writes the removed
+  `is_resp` field: 7.24 tracks the in-progress marker in `c->pfn_data`, which
+  the existing zero-length `mg_http_printf_chunk()` already clears.
+- Patch `0148` is unchanged and still applies (the 7.24 epoll branch keeps its
+  `"socket error 2"` label).
+
+### Added
+- `scripts/test-websocket-protocol.py` — client-side WebSocket/HTTP robustness
+  probe for the paths fixed in 7.18/7.24 (fragment/continuation sequencing,
+  control frames between fragments, client masking/length validation, header
+  table overflow, duplicate Content-Length, chunked and multipart bodies).
+  Complements `scripts/test-websocket-frames.py` (server→client integrity).
+
+### Fixed
+- Admin/HTTP connections no longer emit the new 7.24 `MG_DEBUG` accept/close
+  log lines (log level pinned to the pre-upgrade default).
+
+### Notes
+- Assessment, conflict map and the full implementation record:
+  `docs/dev/mongoose-7.24-upgrade-plan.md` (§10). Hardware gate: deb installed
+  and frame/protocol tests pass on 192.168.27.5; operator sign-off still
+  required before the public mirror.
+
 ## [2026-11-01] — Kernel 6.12.113 fixes CVE-2026-98432; U-Boot re-audited
 
 ### Fixed

@@ -1,6 +1,11 @@
 # Mongoose 7.14 → 7.24 upgrade — assessment and handoff
 
-Date: 2026-12-05. **Status: assessment only, not implemented.**
+Date: 2026-12-05. **Status: implemented on branch (7.24 port built, deployed
+and runtime-tested on hardware); pending operator hardware sign-off before the
+public GitHub mirror.**
+
+The implementation record at the end (§10) lists the deviations from this
+assessment that the real 7.24 sources required.
 Audience: the follow-up task that will perform the upgrade.
 
 This document records why the upgrade is wanted, how mongoose is wired into the
@@ -259,3 +264,76 @@ resolution; they shift as conflicts are fixed.
 3. The optional HTTPS listener (`use_ssl=true`) is the only place the TLS CVEs
    matter; if it is deprecated in favour of a reverse proxy, the TLS part of
    the upgrade becomes belt-and-braces rather than urgent.
+
+## 10. Implementation record (2026-12-05)
+
+Branch: `mongoose-7.24`. No kernel/U-Boot/FPGA change; the only build input
+that changed is `config/websdr/cherry-picks/0144-kiwi-mongoose-7.14-upgrade.patch`
+(filename kept so the series/manifest references stay stable — its content is
+now 7.24).
+
+### What changed
+
+- **7.24 source**: `cesanta/mongoose` tag `7.24`, tarball
+  `https://codeload.github.com/cesanta/mongoose/tar.gz/refs/tags/7.24`,
+  6,170,244 bytes, SHA256
+  `0b21cc2ac2a094600d58f2bd20d42aa21ce88375adefc32af481fe89997285fb`
+  (matches §3).
+- **Method**: rather than resolving the 13 `git merge-file` conflicts, the
+  Kiwi delta was extracted as `diff` between vanilla 7.14 and the post-0144
+  (+0148) file — only **10 implementation hunks and 5 header hunks** — and each
+  hunk was re-applied by hand to vanilla 7.24. The merge-file output was kept
+  as a cross-check; every §4.1/§4.2 conflict is accounted for. The two
+  whitespace-only header hunks (RTTHREAD block, blank line) are dropped because
+  7.24 already deleted that block.
+- **0144 regenerated in place**: 5.6 upstream file → 7.24 + Kiwi delta. The
+  quilt series and `N_PATCHES` sentinel are unchanged (66 entries).
+- **0148 not touched**: the 7.24 epoll branch keeps the `"socket error 2"`
+  label (as the 7.14 port did), so the existing SO_ERROR hunk still applies
+  byte-for-byte after 0144.
+- **`is_resp` (was the only known source break)**: no Kiwi-local field was
+  added. 7.24 tracks "response generation in progress" in `c->pfn_data`, and
+  `mg_response_complete()`'s existing `mg_http_printf_chunk(mc, "")` already
+  clears it (`mg_http_vprintf_chunk()` sets `c->pfn_data = NULL` for a
+  zero-length chunk). `web/web_util.cpp` therefore just drops the
+  `mc->is_resp = 0;` line.
+
+### API/name breaks not listed in §4.3
+
+| Where | Break | Fix |
+|---|---|---|
+| `web/web_server.cpp` (5 sites) | 7.24 moved the address bytes into `struct mg_addr { union { uint8_t ip[16]; ... } addr; }` | `mc->loc.ip` / `mc->rem.ip` → `.addr.ip`. The `%M`+`mg_print_ip` hack still works because `addr` remains the first member, so `&addr.ip[0] == (void *)&addr`. |
+| `types.h` ↔ `mongoose.h` | Web-888 defines `#define B (M * K)`; 7.24's BearSSL `muladd` prototype names a parameter `B`, breaking every TU that includes `types.h` before `mongoose.h` | renamed that parameter to `src` (declaration only, no ABI change) |
+| `mongoose.cpp` logging | 7.24 raised `mg_log_level` default from `MG_LL_INFO` to `MG_LL_DEBUG`; every accepted connection then logged `MG_DEBUG` lines that 7.14 did not | under `KIWISDR`, default stays `MG_LL_INFO` |
+| `MG_ENABLE_PROFILE` event-name array | 7.24 added mDNS/Modbus events after `MG_EV_WAKEUP` | array extended for the new members (labels only; no runtime effect with profile off) |
+
+### Verification performed
+
+- Host `g++ -std=c++17 -DKIWISDR -DMG_ARCH=MG_ARCH_CUSTOM -DUSE_SSL` compile of
+  the new amalgamation, plus an include-order TU (`types.h` macros before
+  `mongoose.h`) — clean.
+- Full armhf trixie chroot build via `scripts/build-websdr-deb.sh`: all patches
+  applied per the log sentinel, `web888-websdr_2026.1020-2_armhf.deb` produced.
+- Hardware (2026-12-05, `ssh -p 32200 steamedfish@192.168.27.5`): deb installed,
+  `web888-websdr` active, `/admin` and `/status` 200.
+  - `scripts/test-websocket-frames.py 192.168.27.5 8073 90 3`: 0 violations.
+  - `scripts/test-websocket-protocol.py 192.168.27.5 8073`: all cases pass
+    (fragmented/continuation sequencing, orphan continuation, mid-fragment data
+    frame, interleaved ping, unmasked client frame, truncated 64-bit length,
+    RSV bits, invalid UTF-8; 300-header table overflow, 64 KiB header,
+    duplicate Content-Length, chunked body, unauth multipart).
+  - The admin WS closing ~23 s after connect (16 frames / 109,289 bytes in the
+    frame test) was reproduced **identically on the pre-upgrade 7.14 binary**;
+    it is the `SET xfer_stats` unknown-command path, not a 7.24 regression.
+- Not exercised: TLS listener (`use_ssl=true`), WebSDR GUI in a real browser,
+  multi-hour soak — left to the operator hardware gate.
+
+### Answers to §9
+
+1. **In place** — `pkgs/mongoose/mongoose.{cpp,h}` keep their names; 0144's
+   patch filename also kept (content version bumped), so CMake and the series
+   are untouched.
+2. **Not done** — `cesanta/mongoose` is still not in `upstream-watch.yml`;
+   follow-up if desired.
+3. **Unchanged** — the TLS listener remains optional; the 7.24 TLS fixes are
+   belt-and-braces there.
