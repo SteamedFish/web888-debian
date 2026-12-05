@@ -96,6 +96,11 @@ in [`CHANGELOG.md`](CHANGELOG.md) (see AGENTS.md).
         snapshot behavior, service conflicts, non-root/device permissions,
         admin config writes, HPSDR IQ with zero sequence gaps, and RP transition.
         Evidence: `web888-ng-integration-plan.md` §8.
+  - [ ] Re-evaluate the web888-ng-hw stock bitstreams before moving off 0.3.0:
+        v0.5.0 changed `websdr_hf/vhf.bit` with no stated functional change,
+        and v0.6.0 drops them entirely (channelizer-only). The watcher now
+        skips such releases; an A/B on the stock HF/VHF receive path (noise
+        floor, images, ADC clock) is required first.
 
 ## Red Pitaya follow-ups
 
