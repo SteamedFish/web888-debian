@@ -2,8 +2,8 @@ Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
 Upstream-Name: web888-ng
 Source: https://github.com/jeskko/web888-ng
 Comment:
- Pinned to tag v0.6.0 (annotated tag 242bf1fab3434070d1783c56b6e6949011e4ae94,
- commit 48e9914aac80e3f20c39838fe9b33193b6b3fb36). Source tarball hash is
+ Pinned to tag v0.21.0 (annotated tag 0d20791475dfca6c33efde2993b1412d915148ae,
+ commit ced28e279865d38a15d5e0128006db8429236b0f). Source tarball hash is
  pinned in config/web888-ng/pins.env; the daemon and UI are built from
  source by scripts/build-web888d.sh (upstream CI binaries are comparison
  inputs only, never release inputs).

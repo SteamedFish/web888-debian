@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: GPL-2.0-or-later
-# build-web888d.sh — fetch pinned web888-ng v0.6.0 sources and build the
+# build-web888d.sh — fetch pinned web888-ng v0.21.0 sources and build the
 # web888d daemon (static armv7-unknown-linux-musleabihf) plus the web UI
 # into work/web888d-build/ (input for scripts/build-web888d-deb.sh).
 #
@@ -13,7 +13,7 @@
 # Output:
 #   work/web888d-build/bin/web888d      static armhf daemon (from source)
 #   work/web888d-build/ui/              built web UI (tsc + esbuild + wasm)
-#   work/web888d-build/VERSION          e.g. "0.6.0"
+#   work/web888d-build/VERSION          e.g. "0.21.0"
 #
 # Idempotent: sources are re-verified and re-extracted every run; cargo and
 # pnpm caches make rebuilds incremental. Upstream release binaries are never
