@@ -42,9 +42,23 @@
 #   --full-pin (live network only): instead of TAG lines, emit the COMPLETE
 #     lane-A key set for the advanced side(s) — tarball names/URLs recomputed
 #     from the tag, source-tarball sha256 downloaded and hashed, hw asset
-#     hashes taken from the release's SHA256SUMS. If any expected hw asset is
-#     missing from SHA256SUMS the hw bump FAILS (return 1) so the caller
-#     leaves the hw pin untouched for a human.
+#     hashes taken from the release's SHA256SUMS.
+#
+#     HW STOCK-ASSET SKIP: the hw pin needs the stock-compatible bitstreams
+#     (websdr_hf.bit, websdr_vhf.bit) plus the wns.txt/licence.txt sidecars.
+#     Upstream FROZE those after v0.5.0 — newer hw releases ship channelizer
+#     (pfb) bitstreams only. When the selected newest hw release's SHA256SUMS
+#     lacks any of the required stock assets, the hw side is SKIPPED:
+#       - no WEB888_NGHW_*/WEB888_BITSTREAM_* lines on stdout (the caller's
+#         pin merge therefore leaves the hw pins untouched),
+#       - one `::warning::` line on stderr (GitHub annotation) naming the
+#         selected tag, the missing asset(s), the current pinned hw tag and
+#         the newest release that still shipped websdr_hf.bit,
+#       - exit status stays 0 when everything else succeeded: a new stock
+#         bitstream needs hardware revalidation, so the hw pin is a MANUAL
+#         decision and must not block the independently-tracked ng side.
+#     Genuine network/API/hash failures (unreachable API, missing SHA256SUMS
+#     asset, failed download) still return 1.
 #   --dry-run: print the candidate table (drafts excluded) to stdout and
 #     select nothing; exit 0. For manual prerelease/forward-only checks.
 #   stderr: human-readable scan/selection log (always).
@@ -59,9 +73,16 @@
 #                                 lines become "unresolved-fixture",
 #                                 --full-pin is rejected). Used by
 #                                 test-check-web888-ng-upstream.sh.
+#   CHECK_WEB888_NG_FULLPIN_STUB  test hook: set to 1 together with
+#                                 CHECK_WEB888_NG_RELEASES_JSON to allow
+#                                 --full-pin offline. Source-tarball hashes are
+#                                 then sha256 of the URL string (no download);
+#                                 SHA256SUMS is still read for real from the
+#                                 fixture asset's browser_download_url, so
+#                                 tests can point it at a file:// URL.
 #
-# Exit codes: 0 scan completed (update found or not), 1 fetch/parse/hash
-# failure, 2 usage error.
+# Exit codes: 0 scan completed (update found, nothing new, or hw side skipped
+# for missing stock assets), 1 fetch/parse/hash failure, 2 usage error.
 
 set -euo pipefail
 
@@ -83,9 +104,23 @@ for arg in "$@"; do
 done
 
 if (( FULL_PIN )) && [[ -n ${CHECK_WEB888_NG_RELEASES_JSON:-} ]]; then
-    log "--full-pin cannot run against fixtures (no download/hashing)"
-    exit 2
+    if [[ ${CHECK_WEB888_NG_FULLPIN_STUB:-0} != 1 ]]; then
+        log "--full-pin cannot run against fixtures (no download/hashing);"
+        log "set CHECK_WEB888_NG_FULLPIN_STUB=1 to stub the downloads"
+        exit 2
+    fi
+    STUB_NETWORK=1
 fi
+STUB_NETWORK=${STUB_NETWORK:-0}
+
+# Returned by emit_full_pin for the hw side when the selected release carries
+# no stock-compatible bitstreams: skip the side, keep the pin, do not fail.
+SKIP_RC=3
+
+# Assets the hw pin requires. websdr_hf/vhf.bit are the stock-compatible
+# bitstreams (frozen upstream after v0.5.0); wns.txt and licence.txt are the
+# provenance sidecars shipped in the deb.
+HW_STOCK_ASSETS=(websdr_hf.bit websdr_vhf.bit wns.txt licence.txt)
 
 REPO_ROOT=$(git rev-parse --show-toplevel 2>/dev/null || echo ".")
 PINFILE="$REPO_ROOT/config/web888-ng/pins.env"
@@ -189,6 +224,11 @@ resolve_commit() { # resolve_commit <owner/repo> <tag> -> commit sha
 }
 
 sha256_of_url() { # sha256_of_url <url> -> hex sha256 of the downloaded body
+    if (( STUB_NETWORK )); then
+        # Fixture/test mode: deterministic stand-in, no download.
+        printf '%s' "$1" | sha256sum | cut -d' ' -f1
+        return 0
+    fi
     curl -fsSL --max-time 300 --retry 3 -o "$WORK/dl.bin" "$1" \
         || { log "download failed: $1"; return 1; }
     sha256sum "$WORK/dl.bin" | cut -d' ' -f1
@@ -200,6 +240,40 @@ if (( FULL_PIN )); then
     # shellcheck disable=SC2064 # expand now: WORK is fixed from here on
     trap "rm -rf '$WORK'" EXIT
 fi
+
+# ------------------------------------------------------ hw stock-asset skip --
+
+# Newest non-draft semver release at or below <upper-tag> that still ships
+# websdr_hf.bit as a release ASSET. Used only for the skip warning's "last
+# published in ..." hint; prints nothing when no release matches.
+last_stock_release() { # last_stock_release <upper-tag>
+    local upper=$1 tag best=""
+    while IFS= read -r tag; do
+        [[ -n $tag ]] || continue
+        semver_parse "$tag" >/dev/null 2>&1 || continue
+        [[ $(semver_cmp "$tag" "$upper") == 1 ]] && continue
+        if [[ -z $best ]] || [[ $(semver_cmp "$tag" "$best") == 1 ]]; then
+            best=$tag
+        fi
+    done < <(jq -r '.[] | select(.draft != true)
+                    | select((.assets // []) | any(.name == "websdr_hf.bit"))
+                    | .tag_name' <<<"$releases")
+    printf '%s' "$best"
+}
+
+# Surface "newest hw release has no stock bitstreams" WITHOUT failing the run:
+# the hw pin must not advance without hardware revalidation, and the
+# independent ng side must still be allowed to bump. stderr only — the caller
+# greps stdout for WEB888_NG* keys.
+warn_hw_skip() { # warn_hw_skip <selected-tag> <missing-asset>...
+    local tag=$1; shift
+    local missing last
+    missing=$(printf '%s, ' "$@"); missing=${missing%, }
+    last=$(last_stock_release "$tag")
+    log "jeskko/web888-ng-hw: stock-compatible assets missing from $tag SHA256SUMS: $missing"
+    log "jeskko/web888-ng-hw: hw pin bump SKIPPED for $tag — manual decision required"
+    echo "::warning::jeskko/web888-ng-hw $tag does not ship the stock-compatible assets required by the pin (missing from SHA256SUMS: ${missing}) — leaving the hw pin at ${PIN_HW_TAG:-unset} (stock bitstreams were last published in ${last:-an older release}); bump the hw pin manually once new stock bitstreams have been hardware-revalidated" >&2
+}
 
 # ------------------------------------------------------- full-pin emission --
 
@@ -246,10 +320,19 @@ emit_full_pin() { # emit_full_pin <ng|hw> <tag> <commit>
                     <<<"$sums"
             }
             local hf vhf wns lic sums_sha src_sha
-            hf=$(asset_sha websdr_hf.bit)  || { log "SHA256SUMS lacks websdr_hf.bit"; return 1; }
-            vhf=$(asset_sha websdr_vhf.bit) || { log "SHA256SUMS lacks websdr_vhf.bit"; return 1; }
-            wns=$(asset_sha wns.txt)      || { log "SHA256SUMS lacks wns.txt"; return 1; }
-            lic=$(asset_sha licence.txt)  || { log "SHA256SUMS lacks licence.txt"; return 1; }
+            local asset
+            local -a missing=()
+            for asset in "${HW_STOCK_ASSETS[@]}"; do
+                asset_sha "$asset" >/dev/null || missing+=("$asset")
+            done
+            if (( ${#missing[@]} )); then
+                warn_hw_skip "$tag" "${missing[@]}"
+                return "$SKIP_RC"
+            fi
+            hf=$(asset_sha websdr_hf.bit)
+            vhf=$(asset_sha websdr_vhf.bit)
+            wns=$(asset_sha wns.txt)
+            lic=$(asset_sha licence.txt)
             sums_sha=$(sha256sum "$WORK/SHA256SUMS" | cut -d' ' -f1)
             log "hashing source tarball $tarball"
             src_sha=$(sha256_of_url "$url") || return 1
@@ -410,16 +493,23 @@ scan_repo() { # scan_repo <ng|hw>
         fi
     fi
 
+    local emit_rc=0
     if (( FULL_PIN )); then
         # $releases is visible here (dynamic scope): full-pin emission needs
         # the release asset list for the hw side.
         # shellcheck disable=SC2031 # intentional: same-shell variable
-        emit_full_pin "$side" "$sel_tag" "$commit"
+        emit_full_pin "$side" "$sel_tag" "$commit" || emit_rc=$?
     else
         echo "${prefix}_TAG=$sel_tag"
         echo "${prefix}_COMMIT=$commit"
     fi
-    return 0
+    if (( emit_rc == SKIP_RC )); then
+        # hw side only: newest release has no stock bitstreams. Not an error —
+        # keep the pin, keep the run green, let the caller log the warning.
+        log "$repo: hw pin left at ${pin_tag:-unset} (selected ${sel_tag} skipped)"
+        return 0
+    fi
+    return "$emit_rc"
 }
 
 rc=0
