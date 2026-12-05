@@ -1669,6 +1669,34 @@ Description: Open FPGA bitstreams for Web-888 (web888-ng-hw v0.3.0)
  bitstream reaches the FPGA. Stock bitstreams are NOT shipped in this
  package; no files overlap or overwrite stock firmware or runtime state.
 
+Package: web888-ng-bitstream
+Version: 0.3.0-2
+Architecture: all
+Maintainer: SteamedFish <steamedfish@hotmail.com>
+Installed-Size: 2379
+Depends: web888-redpitaya (>= 2025.430-3)
+Filename: ./web888-ng-bitstream_0.3.0-2_all.deb
+Size: 506128
+MD5sum: f75826715c817707fbf3ee31306f6d6e
+SHA1: 3b6f092390507a3ca2d4c7b9b8076bdbc9f45e31
+SHA256: 333de96f5cb4f8085ab09354ea724f37a56fe2f526ed754da43069c918f20103
+Section: hamradio
+Priority: optional
+Homepage: https://github.com/jeskko/web888-ng-hw
+Description: Open FPGA bitstreams for Web-888 (web888-ng-hw v0.3.0)
+ Prebuilt open FPGA bitstreams from jeskko/web888-ng-hw v0.3.0 (CI build,
+ Vivado 2026.1, stock-compatible register map, timing met): websdr_hf.bit
+ (HF, 12 RX + 2 WF, signature 0x0E5D020C) and websdr_vhf.bit (VHF, 13 RX +
+ 2 WF, signature 0x0E5D020D; hardware-untested upstream, not selected by
+ any shipped service). Checksums and upstream build provenance
+ (SHA256SUMS, wns.txt, Vivado licence note) install alongside the
+ artifacts under /usr/share/web888-ng/firmware/.
+ .
+ Nothing here is loaded automatically: the runtime selection helper
+ /usr/lib/web888/web888-fpga-select (web888-redpitaya) decides which
+ bitstream reaches the FPGA. Stock bitstreams are NOT shipped in this
+ package; no files overlap or overwrite stock firmware or runtime state.
+
 Package: web888-redpitaya
 Version: 2025.430-2+ci10
 Architecture: armhf
@@ -1830,6 +1858,40 @@ Description: Red Pitaya app stack for Web-888 (RX-888) SDR - Debian build
  any RP app. v1 apps: sdr_receiver_hpsdr (Thetis/cuSDR/SparkSDR
  clients), sdr_receiver (raw I/Q TCP), sdr_transceiver_wide (GNU Radio
  gr-osmosdr), led_blinker (FPGA-load smoke test).
+
+Package: web888-web888d
+Version: 0.21.0-1
+Architecture: armhf
+Maintainer: SteamedFish <steamedfish@hotmail.com>
+Installed-Size: 17020
+Depends: adduser, web888-redpitaya (>= 2025.430-3), web888-websdr (>= 2026.1020-2)
+Filename: ./web888-web888d_0.21.0-1_armhf.deb
+Size: 7428784
+MD5sum: 613be17e654299ff702ab47898edda19
+SHA1: 467d769924ca7eff8f26ba8077054dc921b58f83
+SHA256: dd15983803461a74afc89f77f48dd943dc83bd720ddc99708473825eb962374b
+Section: hamradio
+Priority: optional
+Homepage: https://github.com/jeskko/web888-ng
+Description: web888d SDR server for Web-888 (RX-888) - Debian build
+ From-source build of jeskko/web888-ng v0.21.0 (web888d daemon + web UI),
+ statically linked for armhf. Experimental optional third runtime mode
+ alongside WebSDR and the Red Pitaya apps: the service ships DISABLED
+ (no [Install]) and Conflicts= with web888-websdr.service and all four
+ web888-rpapp@ instances, so the FPGA, /dev/zynqsdr and TCP 8073 stay
+ exclusive.
+ .
+ The bitstream is loaded as root by /usr/lib/web888/web888-fpga-select in a
+ separate default-off oneshot unit (web888-web888d-pl.service, xdevcfg
+ access confined to it); the daemon runs unprivileged (user web888d, group
+ web888) with --bitstream none, never touching /dev/xdevcfg. State lives in
+ /var/lib/web888d; the mutable config /etc/web888d/web888d.toml is created
+ on first install (web888d-owned 0600, not a dpkg conffile). No skimmers,
+ no uploads and no admin password by default.
+ .
+ Depends on web888-redpitaya (runtime switcher and FPGA-select helper) and
+ web888-websdr (udev rule, web888 device group and stock firmware floor); an
+ open-FPGA bitstream can be provided by web888-ng-bitstream.
 
 Package: web888-web888d
 Version: 0.6.0-1

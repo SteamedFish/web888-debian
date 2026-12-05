@@ -22,5 +22,29 @@
       "web888_ng_hw_tag": "v0.3.0",
       "web888_ng_hw_commit": "767030740a2fdecfebdd383efd23330e6455ff1b"
     }
+  },
+  "web888-ng-bitstream_0.3.0-2_all": {
+    "sha256": "333de96f5cb4f8085ab09354ea724f37a56fe2f526ed754da43069c918f20103",
+    "published_at": "2026-12-05T13:33:22Z",
+    "workflow": "build-web888d-deb",
+    "run_number": 5,
+    "upstream": {
+      "web888_ng_tag": "v0.21.0",
+      "web888_ng_commit": "ced28e279865d38a15d5e0128006db8429236b0f",
+      "web888_ng_hw_tag": "v0.3.0",
+      "web888_ng_hw_commit": "767030740a2fdecfebdd383efd23330e6455ff1b"
+    }
+  },
+  "web888-web888d_0.21.0-1_armhf": {
+    "sha256": "dd15983803461a74afc89f77f48dd943dc83bd720ddc99708473825eb962374b",
+    "published_at": "2026-12-05T13:33:22Z",
+    "workflow": "build-web888d-deb",
+    "run_number": 5,
+    "upstream": {
+      "web888_ng_tag": "v0.21.0",
+      "web888_ng_commit": "ced28e279865d38a15d5e0128006db8429236b0f",
+      "web888_ng_hw_tag": "v0.3.0",
+      "web888_ng_hw_commit": "767030740a2fdecfebdd383efd23330e6455ff1b"
+    }
   }
 }
