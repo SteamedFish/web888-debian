@@ -1123,6 +1123,24 @@ Description: Linux kernel, version 6.12.118-web888
  This package contains the Linux kernel, modules and corresponding other
  files, version: 6.12.118-web888.
 
+Package: linux-image-6.12.118-web888
+Source: linux-upstream
+Version: 6.12.118-1web888.ci25
+Architecture: armhf
+Maintainer: SteamedFish <steamedfish@hotmail.com>
+Installed-Size: 68968
+Filename: ./linux-image-6.12.118-web888_6.12.118-1web888.ci25_armhf.deb
+Size: 25509532
+MD5sum: 19d9348cb12caf9127030f859a9bd254
+SHA1: a3eb8620b78a5036a11b2f49a47dfd244458cedd
+SHA256: 19287d2061f3ffcf9192bf12811fc49e86a30a7eddf74fabd1de3753c0eee069
+Section: kernel
+Priority: optional
+Homepage: https://www.kernel.org/
+Description: Linux kernel, version 6.12.118-web888
+ This package contains the Linux kernel, modules and corresponding other
+ files, version: 6.12.118-web888.
+
 Package: noip-duc
 Version: 3.3.0
 Architecture: armhf
