@@ -1,0 +1,26 @@
+diff --git a/web/kiwi/admin.js b/web/kiwi/admin.js
+index 3100225..2f60c7e 100644
+--- a/web/kiwi/admin.js
++++ b/web/kiwi/admin.js
+@@ -2956,7 +2956,7 @@ function console_html()
+ 
+    var content =
+       admin_page_header('SYSTEM', 'Console',
+-         'Open an Alpine Linux shell for targeted receiver diagnostics and maintenance.') +
++         'Open a Debian Linux shell for targeted receiver diagnostics and maintenance.') +
+       '<div class="ui-admin-section-grid">' +
+          admin_section('Session & shortcuts', 'Connect to the shell or run a common diagnostic command', actions,
+             'ui-admin-section-wide') +
+diff --git a/web/kiwi/kiwi.js b/web/kiwi/kiwi.js
+index 359f082..58cc429 100644
+--- a/web/kiwi/kiwi.js
++++ b/web/kiwi/kiwi.js
+@@ -2583,7 +2583,7 @@ function config_cb(rx_chans, gps_chans, serno, pub, port_ext, pvt, port_int, nm,
+ {
+ 	var s;
+ 	config_str_update(rx_chans, gps_chans, vmaj, vmin);
+-	w3_innerHTML('id-msg-debian', 'Alpine '+ dmaj +'.'+ dmin + ', DNA: ' + dna + ', Serial #: ' + serno);
++	w3_innerHTML('id-msg-debian', 'Debian '+ dmaj +'.'+ dmin + ', DNA: ' + dna + ', Serial #: ' + serno);
+ 	kiwi.debian_maj = dmaj;
+ 	kiwi.debian_min = dmin;
+ 

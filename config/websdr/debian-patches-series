@@ -223,3 +223,10 @@
 # diff the merged tree against pristine upstream and confirm every
 # inter-pin upstream change survives (a fuzz/forced hunk silently drops
 # upstream lines inside replaced regions).
+
+# 0031: Debian-brand the two user-visible OS strings the upstream KiwiJS/
+# modern-admin stack still hardcodes as "Alpine": the System-status line
+# ("Alpine 13.8, DNA: ...") and the Console page header ("Open an Alpine
+# Linux shell..."). The values (dmaj.dmin) already come from
+# /etc/debian_version; only the label was wrong.
+0031-admin-status-debian-label.patch

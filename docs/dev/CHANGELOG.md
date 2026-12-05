@@ -9,6 +9,16 @@ Format: `## [version/date] — title`, then grouped bullet entries
 behaviour-affecting change MUST add an entry here (see AGENTS.md —
 this is a hard project rule).
 
+## [2026-12-05] — Admin status/console label: "Debian", not "Alpine"
+
+### Fixed
+- Patch `0031-admin-status-debian-label` replaces the two user-visible OS
+  labels the upstream Kiwi/modern-admin JS still hardcodes as "Alpine": the
+  System-status line (`Alpine 13.8, DNA: …`) and the Console page header
+  (`Open an Alpine Linux shell…`). The version numbers already came from
+  `/etc/debian_version`; only the distro name was wrong. Hard-refresh the
+  admin page after upgrading (the JS is embedded in `websdr.bin`).
+
 ## [2026-12-05] — WebSDR: mongoose 7.14 → 7.24 security upgrade
 
 ### Changed
