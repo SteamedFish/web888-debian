@@ -79,3 +79,4 @@ libacars2-tools_2.2.3-1web8882+ci15_armhf 2026-12-05
 libacars2_2.2.3-1web8882+ci15_armhf 2026-12-05
 linux-image-6.12.118-web888_6.12.118-1web888.ci24_armhf 2026-12-05
 web888-boot_2026.10-1+ci30_armhf 2026-12-05
+web888-websdr_2026.1020-2+ci22_armhf 2026-12-05
