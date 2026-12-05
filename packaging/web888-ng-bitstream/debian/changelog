@@ -1,3 +1,17 @@
+web888-ng-bitstream (0.3.0-2) unstable; urgency=medium
+
+  * Rebuild-only revision, same payload: the pinned v0.3.0 bitstreams and
+    their hashes are unchanged. The 0.3.0-1 deb was built for the 2026-11-01
+    hardware record before its own changelog date, so its archive timestamps
+    came from the build clock — a rebuild of identical inputs produced
+    different bytes and the APT collision guard refused to overwrite it.
+  * Builds are now byte-reproducible: every staged path is stamped with the
+    changelog timestamp and SOURCE_DATE_EPOCH is passed into the chroot, so
+    the archive never depends on the build clock. Rebuilds of unchanged
+    inputs reproduce the published deb exactly.
+
+ -- SteamedFish <steamedfish@hotmail.com>  Sat, 05 Dec 2026 19:00:00 +0800
+
 web888-ng-bitstream (0.3.0-1) unstable; urgency=medium
 
   * Initial package: open FPGA bitstreams from jeskko/web888-ng-hw v0.3.0

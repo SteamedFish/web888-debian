@@ -148,6 +148,28 @@ cp "$DL/$WEB888_NGHW_LICENCE" "$PKG/firmware/vivado-licence.txt"
 cp -a packaging/web888-ng-bitstream/debian "$PKG"/
 chmod 0755 "$PKG"/debian/rules
 
+# Deterministic archive bytes. The APT collision guard
+# (scripts/ci/guard-apt-publish.sh) refuses to replace a published deb of the
+# same filename with different content, so a rebuild of unchanged inputs must
+# reproduce the published bytes. dpkg-deb stamps each archive entry with
+# min(mtime, SOURCE_DATE_EPOCH), so the epoch must be a fixed, already-past
+# instant: files we stage are stamped with it and dh-generated files (the
+# changelog, md5sums) get clamped down to it. A changelog date in the FUTURE
+# would leave those generated files at the build clock and make the deb
+# irreproducible (exactly how 0.3.0-1 differed from its own rebuild), hence
+# the hard error below instead of a silent mismatch.
+SOURCE_DATE_EPOCH=$(dpkg-parsechangelog \
+  -l packaging/web888-ng-bitstream/debian/changelog -S Timestamp)
+if ((SOURCE_DATE_EPOCH > $(date +%s))); then
+  echo "error: web888-ng-bitstream/debian/changelog newest entry is dated" \
+    "$(date -u -d "@$SOURCE_DATE_EPOCH" '+%F %T UTC'), in the future at build" \
+    "time $(date -u '+%F %T UTC'); back-date it so archive timestamps clamp" \
+    "to a fixed instant (reproducible debs)" >&2
+  exit 1
+fi
+export SOURCE_DATE_EPOCH
+find "$PKG" -exec touch -h -d "@$SOURCE_DATE_EPOCH" {} +
+
 echo "==> copying into chroot"
 for m in dev dev/pts proc sys; do
   sudo findmnt "$CHROOT/$m" >/dev/null 2>&1 || sudo mount --bind "/$m" "$CHROOT/$m"
@@ -158,6 +180,7 @@ sudo rsync -a work/web888-ng-pkg/ "$CHROOT"/root/web888-ng-pkg/
 
 echo "==> dpkg-buildpackage (chroot)"
 sudo chroot "$CHROOT" /usr/bin/env PATH=/usr/sbin:/usr/bin:/sbin:/bin \
+  SOURCE_DATE_EPOCH="$SOURCE_DATE_EPOCH" \
   bash -c 'cd /root/web888-ng-pkg/web888-ng-bitstream && dpkg-buildpackage -us -uc -b' 2>&1 \
   | sudo tee "$CHROOT/web888-ng-bitstream-deb-build.log" | tail -20
 

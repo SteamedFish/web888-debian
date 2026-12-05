@@ -9,6 +9,33 @@ Format: `## [version/date] — title`, then grouped bullet entries
 behaviour-affecting change MUST add an entry here (see AGENTS.md —
 this is a hard project rule).
 
+## [2026-12-05] — web888-ng-bitstream 0.3.0-2: reproducible debs, guard-safe rebuilds
+
+### Fixed
+- The first rebuild of the bitstream package since its 2026-11-01 release hit
+  `guard-apt-publish`'s collision check: same filename
+  `web888-ng-bitstream_0.3.0-1_all.deb`, different sha256
+  (`4ad0308…` published vs `41bf5e1…` incoming, payload files byte-identical).
+  Cause: the 0.3.0-1 deb was built **before its own changelog date**
+  (built 05:37 +0800, entry dated 12:00 +0800), so `dpkg-deb`'s
+  `min(mtime, SOURCE_DATE_EPOCH)` clamp never applied and the archive kept the
+  build clock; every rebuild therefore produced different bytes.
+- `scripts/build-web888-ng-bitstream-deb.sh` now stamps the whole staged tree
+  with the changelog timestamp, exports `SOURCE_DATE_EPOCH` into the chroot
+  (the ar member mtimes need it), and **fails loudly** when the newest
+  changelog entry is dated in the future — that is the case which silently
+  produces irreproducible archives. Two consecutive local builds now yield the
+  same sha256 (`333de96…`), and a future-dated entry is rejected with an
+  actionable message.
+- Debian revision bumped to `0.3.0-2` (changelog entry back-dated to the build
+  day) to publish the normalized build; the payload is unchanged (pinned
+  v0.3.0 bitstreams, same `SHA256SUMS`/`wns.txt`/licence, per-file hashes
+  verified equal to the published package). Guard replayed locally against a
+  repo holding 0.3.0-1: exit 0, 0.3.0-2 passes to publish.
+- Same latent trap remains in `build-web888d-deb.sh` (its 0.6.0-1 was also
+  built before its changelog date); the next input change there will collide
+  the same way and needs the same treatment plus a revision bump.
+
 ## [2026-12-05] — CI: web888-ng pin dispatch had no Contents permission
 
 ### Fixed
