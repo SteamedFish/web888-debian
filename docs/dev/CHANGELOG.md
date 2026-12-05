@@ -112,6 +112,39 @@ this is a hard project rule).
 - Upstream policy from 2026-12-05: only releases/tags already on upstream
   master are candidates; develop-only work (KiwiSDR v1.903 line) is not.
 
+## [2026-11-17] — APT repo transport monitor; Pages certificate outage recorded
+
+### Added
+- `scripts/ci/check-apt-health.sh` + `.github/workflows/monitor-apt-repo.yml`:
+  a daily probe of the published repo that reports every fault it finds —
+  TLS chain against the system trust store plus a 14-day pre-expiry window,
+  `InRelease` signature against `apt/pubkey.asc`, and `Packages.gz`
+  SHA256/size against `InRelease`. On failure the workflow opens one
+  `APT repo unhealthy: <url>` issue (or comments on the open one) and closes
+  it again on recovery; the target URL is overridable with the
+  `WEB888_APT_URL` repository variable. No `push` trigger, so the
+  `check-trigger-paths.sh` push-paths gate stays valid.
+
+### Fixed
+- Made the 2026-11-14 outage detectable and documented: the GitHub-Pages
+  certificate for `web888.steamedfish.org` expired unrenewed and every
+  device's `apt update` failed TLS verification for three days with no alarm
+  anywhere (`KNOWN-ISSUES.md` §13). `docs/dev/github-ci-apt-repo.md` now
+  carries the certificate-lifecycle runbook (§2.3) and the monitor design
+  (§12), and states that the `github.io` URL is not an independent fallback
+  while a custom domain is configured — Pages 301s it to the custom domain
+  (to `http://` while Enforce HTTPS is off), so both URLs die together.
+
+### Verified
+- `bash scripts/ci/check-apt-health.sh` against the live repo exits 1 with
+  `FAIL: TLS chain does NOT verify … verify error:num=10:certificate has
+  expired` while checks 2–3 pass on the same content (signature valid,
+  `Packages.gz` hash matches) — i.e. the outage is transport-only.
+- Success and tamper paths exercised against a local `http://` mirror of the
+  published files: unmodified content → `RESULT: healthy`, exit 0; a single
+  appended byte in `Packages.gz` → hash/size mismatch, exit 1. `bash -n`,
+  `shellcheck -S error` clean; workflow YAML parses.
+
 ## [2026-11-01] — Kernel 6.12.113 fixes CVE-2026-98432; U-Boot re-audited
 
 ### Fixed

@@ -9,6 +9,12 @@ Design research: `docs/dev/github-ci-apt-repo-research.md` (Option A, flat
 repo on gh-pages). Workflows run on pushes **to GitHub** `master` — the
 forgejo primary remote has no CI.
 
+While a custom domain is configured the github.io URL is **not** an
+independent fallback: Pages 301s it to the custom domain (to `http://` while
+Enforce HTTPS is off), so a custom-domain certificate failure takes both URLs
+down — that is exactly what happened on 2026-11-14 (§2.3, §12, and
+`KNOWN-ISSUES.md` §13).
+
 ## 1. Overview and job topology
 
 | Workflow | Trigger | Jobs |
@@ -19,6 +25,7 @@ forgejo primary remote has no CI.
 | `build-boot-deb.yml` | push paths (`config/u-boot/**`, `packaging/web888-boot/**`, FSBL reference trees, scripts) | preflight → build → smoke → publish |
 | `build-thirdparty-debs.yml` | push paths (`packaging/{libacars,dumphfdl,frpc,noip-duc,acarsdec}/**`), dispatch, `workflow_call` | detect → select → build → publish |
 | `upstream-watch.yml` | daily cron `37 5 * * *`, dispatch | check (upstream pins + trixie lib watch) → rebuild / websdr-rebuild / redpitaya-rebuild (`workflow_call`) |
+| `monitor-apt-repo.yml` | daily cron `17 6 * * *`, dispatch | health — TLS chain + expiry window, `InRelease` signature, `Packages.gz` hash (§12) → opens/comments/auto-closes one tracking issue |
 | `build-image.yml` | `repository_dispatch` (debs-published, fired by every publish job), push paths (image machinery only — deb inputs `write-dtb.sh` / `build-kernel-6.12.sh` / `config/web888.dts` are excluded; their changes arrive via dispatch, so one push never queues two image builds), dispatch | image (build-all DEB_SOURCE=apt → QEMU uboot gate → xz) → timestamped `img-*` Release (keep 5) |
 
 Every `publish` job is gated on the repo variable `APT_REPO_ENABLED=true` and
@@ -115,6 +122,42 @@ never touches files outside `apt/` — except a root-level `.nojekyll`
 (Pages must serve the site as-is; harmless to the homepage). GitHub's
 auto-committed `CNAME` at the root is likewise preserved.
 
+**Certificate lifecycle — do not assume renewals happen by themselves.**
+GitHub provisions and renews the Let's Encrypt certificate for the custom
+domain itself, but a renewal can stall silently and then nothing on our side
+breaks: only `apt` clients see it. On 2026-11-14 13:37:49 UTC the certificate
+issued 2026-08-16 for `web888.steamedfish.org` expired unrenewed; every
+device's `apt update` failed with
+`SSL routines::certificate verify failed` until a user reported it on
+2026-11-17 (postmortem: `KNOWN-ISSUES.md` §13). Observed state during that
+outage: the site itself kept serving, **Enforce HTTPS was off** (`http://`
+answered 200 with no redirect), and `steamedfish.github.io/web888-debian`
+301'd back to the custom domain — i.e. there was no working TLS path left.
+
+- Check the live certificate without a browser (both commands must pass):
+
+  ```sh
+  echo | openssl s_client -connect web888.steamedfish.org:443 \
+            -servername web888.steamedfish.org 2>/dev/null \
+    | openssl x509 -noout -subject -issuer -dates
+  bash scripts/ci/check-apt-health.sh
+  ```
+
+  `monitor-apt-repo.yml` (§12) runs the same probe daily and opens a tracking
+  issue as soon as the leaf is within 14 days of expiry — the actionable
+  window for a re-provision.
+- Remedy when the certificate is expired or is not renewing: Settings → Pages
+  → **Custom domain**: clear the field and Save, re-enter
+  `web888.steamedfish.org`, Save, wait for the DNS check to pass, then tick
+  **Enforce HTTPS**. That re-requests the certificate (usually issued within
+  minutes). Each save re-commits the `CNAME` file on `gh-pages`; keep it — the
+  publish job preserves it (§2, step 3).
+- Never "fix" this on the device by disabling verification
+  (`Acquire::https::Verify-Peer "false"`). The repo is GPG-signed, so
+  integrity does not depend on TLS, and the documented interim workaround is
+  switching the sources entry to `http://` (§12, `KNOWN-ISSUES.md` §13) —
+  visibly degraded, and automatically fixed once the certificate is valid.
+
 ## 3. User side (device)
 
 ```sh
@@ -133,7 +176,7 @@ the flat-repo marker — there is no `dists/` tree.
 
 | Package | Source | Trigger paths | Version scheme |
 |---|---|---|---|
-| `linux-image-6.12.113-web888` | Debian-source 6.12 (`scripts/build-kernel-6.12.sh`, pinned KVER/KREV) + `config/kernel/**` | kernel script, `config/kernel/**`, `config/kernel-web888-6.12.fragment`, `scripts/ci/**` | `<KVER>-<KREV>web888.ci<N>` via `KDEB_PKGVERSION` |
+| `linux-image-6.12.118-web888` | Debian-source 6.12 (`scripts/build-kernel-6.12.sh`, pinned KVER/KREV) + `config/kernel/**` | kernel script, `config/kernel/**`, `config/kernel-web888-6.12.fragment`, `scripts/ci/**` | `<KVER>-<KREV>web888.ci<N>` via `KDEB_PKGVERSION` |
 | `web888-websdr` | RaspSDR/server pinned in `config/websdr/upstream.pin` | `config/websdr/**`, `packaging/web888-websdr/**`, websdr scripts, stock bitstreams, `scripts/ci/**` | changelog version `+ci<N>` (stamp, not committed) |
 | `web888-redpitaya` | RaspSDR/red-pitaya-notes pinned in `config/redpitaya/upstream.pin` | `config/redpitaya/**`, `packaging/web888-redpitaya/**`, redpitaya scripts, `scripts/hw-test/si5351/**`, `resources/redpitaya-bits/**`, `scripts/ci/**` | changelog version `+ci<N>` |
 | `web888-boot` | vendored embeddedsw FSBL + mainline U-Boot v2026.10 (`config/u-boot/**`) | u-boot/fsbl/bootbin/boot-deb scripts, `config/u-boot/**`, `packaging/web888-boot/**`, `resources/reference/{embeddedsw-zynq-fsbl,redpitaya-fsbl-hooks}/**`, `scripts/ci/**` | changelog version `+ci<N>` |
@@ -372,3 +415,50 @@ stable asset name `web888-debian-uboot.img.xz`.
   download count → keep).
 - The job is gated on `vars.APT_REPO_ENABLED == 'true'` like the publish
   jobs; forks skip it.
+
+## 12. Availability monitoring (`monitor-apt-repo.yml`)
+
+Why: nothing used to verify the repo's **transport**. The deb workflows curl
+`apt/InRelease` only inside their own preflight, i.e. only when a build runs,
+so a broken certificate stayed invisible for three days (2026-11-14 → 17,
+`KNOWN-ISSUES.md` §13) while every device's `apt update` warned.
+
+`monitor-apt-repo.yml` runs daily (`cron 17 6 * * *`, plus dispatch) and is
+gated on `vars.APT_REPO_ENABLED == 'true'` like the publishers. It executes
+`scripts/ci/check-apt-health.sh`, which reports **every** fault it finds
+instead of stopping at the first:
+
+| check | failure it catches |
+|---|---|
+| TLS chain vs. the system trust store, and leaf expiry within `CERT_WARN_DAYS` (14) | expired/unrenewed Pages certificate (the 2026-11 incident), wrong hostname, untrusted chain |
+| `InRelease` fetched with strict TLS, signature verified against the published `apt/pubkey.asc` | changed or rolled-back signing key, substituted/truncated index |
+| `Packages.gz` fetched and compared (SHA256 + size) with the hash in `InRelease` | stale index/object pair — the CDN race in §11 |
+
+It deliberately has no `push`/`pull_request` triggers:
+`scripts/ci/check-trigger-paths.sh` gates the exact union of the six deb
+workflows' `push.paths`, and a monitor must not join that union.
+
+Issue handling (needs `issues: write`): on failure it opens one issue titled
+`APT repo unhealthy: <url>` — or comments on it if already open, so a
+multi-day outage does not spawn a pile of issues — with the probe log and the
+run link; when the probe passes again the same workflow closes that issue.
+
+Operational notes:
+
+- Target URL: repository variable `WEB888_APT_URL`, default
+  `https://web888.steamedfish.org/apt` — the URL baked into every image.
+  Override it only for deliberate experiments (an alternate mirror, a
+  staging host): the github.io URL is *not* a substitute while the custom
+  domain is broken, because Pages 301s it back to the custom domain.
+- Local run (same output CI sees):
+  `bash scripts/ci/check-apt-health.sh [URL] [WARN_DAYS]` — exit 0 healthy,
+  1 unhealthy. An `http://` URL skips the TLS check with a warning, which is
+  also how the checks 2–3 code paths are tested without a certificate.
+- Interpreting a red run: a TLS failure means "re-provision the Pages
+  certificate" (§2.3). The only client-side workaround is switching the
+  sources entry to `http://`; do not add `trusted=yes`, and do not disable
+  peer verification — the repo is GPG-signed, so apt verifies `InRelease`
+  either way and `http://` keeps that verification intact.
+- If Pages certificate provisioning keeps stalling, fronting the hostname
+  with a proxy that manages its own certificate (the apex `steamedfish.org`
+  already runs on Cloudflare) is the structural fix; tracked in `TODO.md`.

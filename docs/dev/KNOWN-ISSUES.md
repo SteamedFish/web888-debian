@@ -424,6 +424,61 @@ client may settle to one connection); (c) do **not** rely on the UI's
 `gps_good`/`fixes` counters as a health signal, and do not build alerts on
 them.
 
+## 13. APT repo transport lives on a GitHub-managed certificate; a stalled renewal takes every install down
+
+Incident 2026-11-14 → 2026-11-17; monitor added 2026-11-17.
+
+The GitHub-Pages-managed Let's Encrypt certificate for
+`web888.steamedfish.org` (issued 2026-08-16) expired at
+`Nov 14 13:37:49 2026 GMT` and was never renewed. Every device's
+`apt update` then produced, for three days:
+
+```
+Err:2 https://web888.steamedfish.org/apt ./ InRelease
+  SSL connection failed: error:0A000086:SSL routines::certificate verify failed / Success [IP: 185.199.111.153 443]
+...
+Warning: Failed to fetch https://web888.steamedfish.org/apt/./InRelease  SSL connection failed ...
+```
+
+The first report came from a user. Everything else was healthy at the same
+time: the same `apt update` fetched TUNA and `cdn-aws.debian.org` over HTTPS
+(so clock/NTP and the CA store were fine), DNS resolved to the four Pages
+edges with a Let's Encrypt-permitting CAA record, and the site itself
+answered 200 over `http://` with a valid signed `InRelease`.
+
+Three properties made this both invisible and total:
+
+- **No transport monitoring.** The deb workflows curl `apt/InRelease` only
+  in their own preflight, i.e. only when a build runs. Fixed in the same
+  change: `monitor-apt-repo.yml` + `scripts/ci/check-apt-health.sh`
+  (`docs/dev/github-ci-apt-repo.md` §12) — daily TLS-chain, expiry-window,
+  `InRelease`-signature and `Packages.gz`-hash probe, opening (and later
+  closing) one tracking issue.
+- **Enforce HTTPS was off**, so `http://` served unredirected: clients got a
+  hard TLS error instead of a redirect, and nothing downgraded to http.
+- **The `github.io` "fallback" is not one.** With a custom domain
+  configured, `steamedfish.github.io/web888-debian/...` 301s to the custom
+  domain (to `http://` while Enforce HTTPS is off), so both documented URLs
+  fail together.
+
+Residual risk the monitor does not remove: TLS for the repo is owned
+end-to-end by GitHub's Pages certificate flow, and a stalled renewal is
+cleared only by a manual custom-domain re-save
+(`docs/dev/github-ci-apt-repo.md` §2.3). Why the 2026-11 renewal stalled is
+not observable from outside, so treat "renewal can stall silently" as the
+standing property, not a one-off. Fronting the hostname with a proxy that
+owns its certificate (the apex `steamedfish.org` already runs on Cloudflare)
+is the structural alternative — tracked in `TODO.md`.
+
+Interim workaround while a certificate is invalid (keeps GPG verification,
+which is the real trust anchor; do not disable peer verification):
+
+```sh
+sed -i 's#https://web888.steamedfish.org#http://web888.steamedfish.org#' \
+  /etc/apt/sources.list.d/web888.list
+apt update
+```
+
 ## 14. Admin-websocket reconnect churn SEGVs websdr in `_CreateTask` (pre-existing coroutine race)
 
 Found 2026-12-05 while soak-testing the mongoose 7.24 upgrade with

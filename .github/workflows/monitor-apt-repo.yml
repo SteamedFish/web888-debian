@@ -1,0 +1,100 @@
+# monitor-apt-repo.yml — daily availability probe for the published APT repo.
+#
+# Background: 2026-11-14 → 2026-11-17 the GitHub-Pages-managed certificate for
+# web888.steamedfish.org expired without being renewed. Every device's
+# `apt update` then failed TLS verification, and nothing noticed: the deb
+# workflows only curl the repo inside their own preflight, i.e. only when a
+# build happens (docs/dev/KNOWN-ISSUES.md §13). This workflow is the missing
+# transport probe.
+#
+# It runs scripts/ci/check-apt-health.sh and fails when
+#   - the TLS chain does not verify, or the leaf expires within CERT_WARN_DAYS,
+#   - InRelease does not verify against the published pubkey.asc,
+#   - Packages.gz does not match the hash in InRelease.
+# On failure it opens (or comments on) ONE tracking issue per target URL; when
+# the probe passes again it closes that issue. Issue handling is why this job
+# needs `issues: write` while everything else here is read-only.
+#
+# Deliberately no push/pull_request triggers: scripts/ci/check-trigger-paths.sh
+# gates the exact push.paths union of the six deb workflows, and a monitor has
+# no business being part of that union.
+#
+# Point the probe elsewhere with the repository variable WEB888_APT_URL (an
+# alternate mirror / experiments); the default is the user-facing URL baked
+# into every image. The github.io URL is not a substitute while the custom
+# domain is broken — Pages 301s it back to the custom domain.
+
+name: monitor-apt-repo
+
+on:
+  schedule:
+    - cron: '17 6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: monitor-apt-repo
+  cancel-in-progress: false
+
+jobs:
+  health:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    # Forks and pre-publish repos have nothing to monitor.
+    if: vars.APT_REPO_ENABLED == 'true'
+    env:
+      APT_REPO_URL: ${{ vars.WEB888_APT_URL || 'https://web888.steamedfish.org/apt' }}
+      CERT_WARN_DAYS: '14'
+      ISSUE_PREFIX: APT repo unhealthy
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Health check
+        run: |
+          set +e
+          bash scripts/ci/check-apt-health.sh "$APT_REPO_URL" "$CERT_WARN_DAYS" 2>&1 | tee health.log
+          exit "${PIPESTATUS[0]}"
+
+      - name: Open or update the tracking issue
+        if: failure()
+        run: |
+          title="$ISSUE_PREFIX: $APT_REPO_URL"
+          {
+            echo "The daily \`monitor-apt-repo\` probe failed for <$APT_REPO_URL> at $(date -u +%Y-%m-%dT%H:%M:%SZ)."
+            echo
+            echo "Run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+            echo
+            echo '```'
+            tail -n 60 health.log 2>/dev/null || echo "(no health.log — the failure happened before the probe ran)"
+            echo '```'
+            echo
+            echo "Remediation: \`docs/dev/github-ci-apt-repo.md\` §2.3 (Pages certificate lifecycle) and §12 (this monitor)."
+            echo "Interim user-side workaround: switch the sources entry to \`http://\` — the repo is GPG-signed, so TLS is not the trust anchor."
+          } > body.md
+          num="$(gh issue list --state open --limit 100 --json number,title \
+                   --jq '.[] | "\(.number)\t\(.title)"' \
+                 | awk -F'\t' -v t="$title" '$2 == t { n = $1 } END { print n }')"
+          if [ -n "$num" ]; then
+            gh issue comment "$num" --body-file body.md
+          else
+            gh issue create --title "$title" --body-file body.md
+          fi
+
+      - name: Close the tracking issue on recovery
+        if: success()
+        run: |
+          title="$ISSUE_PREFIX: $APT_REPO_URL"
+          num="$(gh issue list --state open --limit 100 --json number,title \
+                   --jq '.[] | "\(.number)\t\(.title)"' \
+                 | awk -F'\t' -v t="$title" '$2 == t { n = $1 } END { print n }')"
+          if [ -z "$num" ]; then
+            echo "no open tracking issue for $APT_REPO_URL"
+            exit 0
+          fi
+          gh issue close "$num" \
+            --comment "Recovered: \`check-apt-health.sh\` passes for <$APT_REPO_URL> (run $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID)."

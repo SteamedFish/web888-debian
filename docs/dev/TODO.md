@@ -143,6 +143,15 @@ in [`CHANGELOG.md`](CHANGELOG.md) (see AGENTS.md).
       Setup/architecture: `docs/dev/github-ci-apt-repo.md`
 - [ ] `web888-repo` keyring/sources deb (ships the APT-repo pubkey +
       sources.list as a package instead of baking them into the image)
+- [x] Daily APT-repo transport monitor — added 2026-11-17 after the
+      GitHub-Pages certificate outage (`monitor-apt-repo.yml`,
+      `scripts/ci/check-apt-health.sh`; `KNOWN-ISSUES.md` §13,
+      `docs/dev/github-ci-apt-repo.md` §12)
+- [ ] Move `web888.steamedfish.org` behind a proxy that manages its own
+      certificate (Cloudflare orange-cloud; the apex `steamedfish.org`
+      already runs there) so the APT repo no longer depends on GitHub Pages
+      certificate renewal — decide before the next certificate expiry window
+      (`KNOWN-ISSUES.md` §13)
 
 ---
 
