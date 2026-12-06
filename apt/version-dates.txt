@@ -83,3 +83,4 @@ web888-websdr_2026.1020-2+ci22_armhf 2026-12-05
 linux-image-6.12.118-web888_6.12.118-1web888.ci25_armhf 2026-12-05
 web888-ng-bitstream_0.3.0-2_all 2026-12-05
 web888-web888d_0.21.0-1_armhf 2026-12-05
+web888-web888d_0.22.0-1_armhf 2026-12-06
