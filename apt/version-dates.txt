@@ -85,3 +85,4 @@ web888-ng-bitstream_0.3.0-2_all 2026-12-05
 web888-web888d_0.21.0-1_armhf 2026-12-05
 web888-web888d_0.22.0-1_armhf 2026-12-06
 web888-web888d_0.23.0-1_armhf 2026-12-10
+web888-web888d_0.23.1-1_armhf 2026-12-11
