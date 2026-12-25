@@ -1,23 +1,23 @@
 Architectures: armhf
 Codename: stable
 Components: main
-Date: Thu, 24 Dec 2026 12:58:04 +0000
+Date: Fri, 25 Dec 2026 12:41:37 +0000
 Label: web888
 Origin: web888
 Suite: stable
 MD5Sum:
- 4e755e0d7b30d621cd8f73a797953a30            94501 Packages
- 5adbacedc4b77f2a2b7acc929816d52b            16886 Packages.gz
- 3e82298834fb96f00d04ebfb7ead37db              136 Release
+ 489de3aaf76d371d7175d66383ea763c            96171 Packages
+ 612239e50ee8a71d225b00967e7c1425            17005 Packages.gz
+ acfae218a143949232ce0dca423e014a              136 Release
 SHA1:
- 59148f59a7b440df14743cdcd7fab6315b7d24f8            94501 Packages
- 2fbd3a974199be69cdfb6c21d6d2572523d30762            16886 Packages.gz
- 1c53e2fe60a694bd1d87236b1d84f652b5e3a073              136 Release
+ 5bc4bfc4c99d5db5c48af297d36cf052cb7e4917            96171 Packages
+ 98deccbf9380bd8ae900af0e5ed2f7c4ac4a1413            17005 Packages.gz
+ 827f3a51ef14cbfd1ff822af426810db50c1901d              136 Release
 SHA256:
- d35ac9d06216b261f3625d30c47d015b6cb663654cc0c4ce21821f527ae03afc            94501 Packages
- 88d1f7ee3e58ef3e46cfa5397dac0e9338732d134d84d574c9be0eb864e00ff7            16886 Packages.gz
- 3ceed9abffba22c875293050c707a1273f6d720bd0140fa72f47948af633bd44              136 Release
+ 6d84e2ca0691e20ce4919b9a07c13654aecabaefd34e92d56f42ded45cfbba95            96171 Packages
+ 2477f375492fd907b7f6f29e738e34e0979e88cb446c1d4974c503ad4f0c84c3            17005 Packages.gz
+ 71e38d885743c7b2e9b10e83de5d6e4f24b885999af7c737b50be1c38a527679              136 Release
 SHA512:
- 9bddcf219ac54dcdf679cc31c04ecfdc590480b90adb29330878162d6d3dde09836c05700028f608ee99df3067a4e90b375e3f3765ede2dc7614ff45cd7efa2f            94501 Packages
- 3db7046834eae076e44465bbccfa4e3b6b483343d09e7e7e93c052cb43a79b9b8c34651303a5dbb96e55adc9498115f5d1e3c7d71574e77e3dfa20a2b1a6b7ca            16886 Packages.gz
- 44549038d507ab8ba06862e6a64f021a61975a8d9f73c510c18eb683bb534d8819d9c7311f77b22a1a8a3633cbda49ca833848fa81a16f68dc7a9415e8556439              136 Release
+ dc6950ceafacf6ed6204fca658fc0ab45abcf7bfa0aa59f7b3530c613267e68c9e0b4deb53b31cb1c23e6a1232574fee6971d192de68ba121643aca1c4d664cb            96171 Packages
+ d89b2f5a6a36a2b6d1ba2089d7d2039fc18ecc7c9118a3db80b3aaf645579d4949cf8a6532532d4047026add79304757ea7c592303a025534e26e5515493ee91            17005 Packages.gz
+ d6ac6e2a1d28fd379fa2d31bf3f1c2d478ee9e0eba91cd40f5580daeccdc3cfd668ed06db58712338e78b0750d6592ef3e1d9e32c1b1e1001d66dd9ce772ec7e              136 Release

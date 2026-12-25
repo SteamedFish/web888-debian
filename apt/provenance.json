@@ -94,5 +94,17 @@
       "web888_ng_hw_tag": "v0.3.0",
       "web888_ng_hw_commit": "767030740a2fdecfebdd383efd23330e6455ff1b"
     }
+  },
+  "web888-web888d_0.25.0-1_armhf": {
+    "sha256": "184154bf732972078052f270455cb326f165a4b30549f24a15e773c360eb5861",
+    "published_at": "2026-12-25T12:41:37Z",
+    "workflow": "build-web888d-deb",
+    "run_number": 10,
+    "upstream": {
+      "web888_ng_tag": "v0.25.0",
+      "web888_ng_commit": "68d9156690c4363a54108c79e84141ed8b2b7b4a",
+      "web888_ng_hw_tag": "v0.3.0",
+      "web888_ng_hw_commit": "767030740a2fdecfebdd383efd23330e6455ff1b"
+    }
   }
 }
