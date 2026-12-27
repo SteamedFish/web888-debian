@@ -4,30 +4,30 @@ Hash: SHA512
 Architectures: armhf
 Codename: stable
 Components: main
-Date: Fri, 25 Dec 2026 12:41:37 +0000
+Date: Sun, 27 Dec 2026 12:14:42 +0000
 Label: web888
 Origin: web888
 Suite: stable
 MD5Sum:
- 489de3aaf76d371d7175d66383ea763c            96171 Packages
- 612239e50ee8a71d225b00967e7c1425            17005 Packages.gz
- acfae218a143949232ce0dca423e014a              136 Release
+ 066fb9a4529c562ee0e2cb89ed95dabd            97841 Packages
+ e7187b2a180843d8b9ad6b7010e8a57f            17113 Packages.gz
+ 3cb9212ebcf3585d5b03a5e5b291a251              136 Release
 SHA1:
- 5bc4bfc4c99d5db5c48af297d36cf052cb7e4917            96171 Packages
- 98deccbf9380bd8ae900af0e5ed2f7c4ac4a1413            17005 Packages.gz
- 827f3a51ef14cbfd1ff822af426810db50c1901d              136 Release
+ 022dc993656eaff75cea6ad5a8759179d0f015d3            97841 Packages
+ 86ba3620a8d735732675d8103338e0d80536dfee            17113 Packages.gz
+ 3f2490f1441d57ec6e3b81a5157dae5f3563841c              136 Release
 SHA256:
- 6d84e2ca0691e20ce4919b9a07c13654aecabaefd34e92d56f42ded45cfbba95            96171 Packages
- 2477f375492fd907b7f6f29e738e34e0979e88cb446c1d4974c503ad4f0c84c3            17005 Packages.gz
- 71e38d885743c7b2e9b10e83de5d6e4f24b885999af7c737b50be1c38a527679              136 Release
+ eacc59bb11d97bb80bf72227aff05456390805018b7b77f37b79e5f42d1becc0            97841 Packages
+ 17a00e5dbbf51b346624b7ccb60ad0d28143e2664878919fa7e8a4d19ae69231            17113 Packages.gz
+ 248b4fb7cd413441e690839aea87f2358655a366bf8c415f7f0e08c65616dda2              136 Release
 SHA512:
- dc6950ceafacf6ed6204fca658fc0ab45abcf7bfa0aa59f7b3530c613267e68c9e0b4deb53b31cb1c23e6a1232574fee6971d192de68ba121643aca1c4d664cb            96171 Packages
- d89b2f5a6a36a2b6d1ba2089d7d2039fc18ecc7c9118a3db80b3aaf645579d4949cf8a6532532d4047026add79304757ea7c592303a025534e26e5515493ee91            17005 Packages.gz
- d6ac6e2a1d28fd379fa2d31bf3f1c2d478ee9e0eba91cd40f5580daeccdc3cfd668ed06db58712338e78b0750d6592ef3e1d9e32c1b1e1001d66dd9ce772ec7e              136 Release
+ fccc459ff0264716e7f0efd617784abb8a8b7f235d8818387c08f3b1dc81816a012ba94b5f7675f6bb6ee4358cfb45156d60d6f377d49f5169a958a81ec3e483            97841 Packages
+ e352ea5b1f0e68406594740f9191f3f200c3f1a0420479cb29e718b4a2c2438ea4146fe7a826e59c8381bb6492cc391ee20b477c587268d16b16db22a1089387            17113 Packages.gz
+ 849c2351e025c3de6f896da175b9ba094a737da8258e2a8ee3150e0e7d774da8e23316da66aa3d4a67210c9b2a46bb55668ec838fc21b052dbd86993ecec1172              136 Release
 -----BEGIN PGP SIGNATURE-----
 
-iHUEARYKAB0WIQQxzhu9+gO9nuxiXH/F1BaePAiW4wUCay5kgQAKCRDF1BaePAiW
-47tAAQDz/n76Yfa68xof+JchGW3xs4dKJXSoHobZ2ZGxXrt3bAD7Bczw0ovoT+PQ
-3QBAo8SZGbpWsUepYVjsRjYX1v0DJwI=
-=bw/Y
+iHUEARYKAB0WIQQxzhu9+gO9nuxiXH/F1BaePAiW4wUCazEBMgAKCRDF1BaePAiW
+43CsAQDedFqZa82CfVpbyYKFKAAgUtueH4lflF9hJs+I08iFswEArUX7O/YL5vVA
+4MmZWxy7SDCdzaV99h2Lw8NrchZLzw4=
+=GNjP
 -----END PGP SIGNATURE-----
